@@ -11,8 +11,9 @@ GitHub Actions builds the APK automatically on every push to `main`
 project on every build.
 
 ## Signing key (do not delete)
-`keystore/debug.keystore` signs every build with the same key, so a new APK
-installs **over** the old one and keeps your progress.
+`keystore/debug.keystore` signs every build with the same key (the workflow writes it
+into `android/app/build.gradle`), so a new APK installs **over** the old one and keeps
+your progress. The build log prints the key's SHA-256; it must start with `81:00:45:BE`.
 
 - alias: `androiddebugkey`
 - store password / key password: `android`
