@@ -1,0 +1,10 @@
+{
+  "appId": "com.hifzjourney.app",
+  "appName": "Quran Journey",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#F4A9C6"
+    }
+  }
+}

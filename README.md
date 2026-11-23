@@ -1,1 +1,24 @@
-# Quran-Journey
+# Quran Journey
+
+Quran memorization tracker (Android app built with Capacitor).
+
+## Build
+GitHub Actions builds the APK automatically on every push to `main`
+(workflow: `.github/workflows/build.yml`). Download it from the run's **Artifacts**.
+
+## App icon
+`android-res/` holds the pink app icon. The workflow copies it into the Android
+project on every build.
+
+## Signing key (do not delete)
+`keystore/debug.keystore` signs every build with the same key, so a new APK
+installs **over** the old one and keeps your progress.
+
+- alias: `androiddebugkey`
+- store password / key password: `android`
+
+If this file is lost or replaced, Android refuses to update the app and you would
+have to uninstall it (losing saved data). Keep this repository **private**.
+
+## Update the app
+Replace `www/index.html` with the new version and commit. The build runs again.
