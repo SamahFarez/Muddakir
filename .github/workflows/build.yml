@@ -27,6 +27,8 @@ jobs:
       - run: npx cap sync android
       - name: Use the pink app icon
         run: cp -r android-res/. android/app/src/main/res/
+      - name: Add the side bubble (shows dhikr over other apps) and weather checks
+        run: python3 native/patch_android.py
       - name: Sign every build with the same fixed key
         run: |
           cat >> android/app/build.gradle <<'EOF'
