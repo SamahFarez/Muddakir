@@ -1,0 +1,50 @@
+package com.hifzjourney.app;
+
+import android.app.AlarmManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public class BubbleReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        final Context c = context.getApplicationContext();
+        String action = intent.getAction();
+        if (action == null) return;
+
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            Scheduler.scheduleDhikr(c);
+            Scheduler.scheduleWeather(c);
+            return;
+        }
+
+        if ("QJ_DHIKR".equals(action)) {
+            int k = intent.getIntExtra("index", 0);
+            JSONArray arr = Scheduler.dhikrItems(c);
+            JSONObject o = arr.optJSONObject(k);
+            if (o != null) {
+                Bubble.show(c, o.optString("text", ""), o.optString("sub", ""));
+                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                if (am != null) Scheduler.scheduleOne(c, am, k, o.optInt("hour", 8), o.optInt("minute", 0));
+            }
+            return;
+        }
+
+        if ("QJ_WEATHER".equals(action)) {
+            final PendingResult result = goAsync();
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        WeatherCheck.run(c);
+                    } catch (Exception ignored) {
+                    } finally {
+                        result.finish();
+                    }
+                }
+            }).start();
+        }
+    }
+}
