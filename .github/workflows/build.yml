@@ -1,4 +1,6 @@
 name: Build APK
+permissions:
+  contents: write
 on:
   push:
     branches: [main]
@@ -25,7 +27,7 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
-      - name: Use the pink app icon
+      - name: Use the app icon
         run: cp -r android-res/. android/app/src/main/res/
       - name: Add the side bubble (shows dhikr over other apps) and weather checks
         run: python3 native/patch_android.py
@@ -48,6 +50,16 @@ jobs:
               }
           }
           EOF
+      - name: versionCode = run number (each build installs over the previous one)
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              defaultConfig {
+                  versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+              }
+          }
+          EOF
       - run: chmod +x android/gradlew
       - run: cd android && ./gradlew assembleDebug
       - name: Show the signing key fingerprint (must start with 81:00:45:BE)
@@ -56,5 +68,13 @@ jobs:
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -i "SHA-256"
       - uses: actions/upload-artifact@v4
         with:
-          name: QuranJourney-apk
+          name: Muddakir-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "${{ github.event.repository.name }}.apk"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Build ${{ github.run_number }}
+          files: ${{ github.event.repository.name }}.apk
+          make_latest: true
