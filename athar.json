@@ -1,0 +1,37 @@
+{
+  "id": "muddakir",
+  "name": "Muddakir",
+  "nameAr": "مُدَّكِر",
+  "cat": "quran",
+  "icon": "athar-icon.png",
+  "c1": "#8A5CDB",
+  "c2": "#F4A9C8",
+  "version": "1.0",
+  "tagline": {
+    "en": "Memorize the Quran, revise it, and remember Allah",
+    "fr": "Mémorisez le Coran, révisez-le et souvenez-vous d'Allah",
+    "ar": "احفظ القرآن وراجعه واذكر الله"
+  },
+  "desc": {
+    "en": "Track your Quran memorization with a heart that fills with light and 114 surahs to colour in. Listen and repeat after your favourite reciter with the mushaf page and tafsir, revise with a daily plan, and keep authentic adhkar with gentle reminders.",
+    "fr": "Suivez votre mémorisation du Coran avec un cœur qui se remplit de lumière et 114 sourates à colorier. Écoutez et répétez après votre récitant préféré avec la page du mushaf et le tafsir, révisez avec un plan quotidien, et gardez des adhkar authentiques avec de doux rappels.",
+    "ar": "تابع حفظك للقرآن بقلب يمتلئ نورًا و١١٤ سورة تلوّنها. استمع وردّد خلف قارئك المفضل مع صفحة المصحف والتفسير، وراجع بخطة يومية، وحافظ على الأذكار الصحيحة مع تذكيرات لطيفة."
+  },
+  "changes": {
+    "en": [
+      "New name and icon: Muddakir",
+      "Welcome screens, My hifz page with surahs and juz, notification bell",
+      "Full adhkar in Hisn al-Muslim order, tafsir and word meanings while listening"
+    ],
+    "fr": [
+      "Nouveau nom et nouvelle icône : Muddakir",
+      "Écrans d'accueil, page Mon hifz avec sourates et juz, cloche de notifications",
+      "Adhkar complets dans l'ordre de Hisn al-Muslim, tafsir et sens des mots pendant l'écoute"
+    ],
+    "ar": [
+      "اسم وأيقونة جديدان: مُدَّكِر",
+      "شاشات ترحيب، وصفحة حفظي بالسور والأجزاء، وجرس الإشعارات",
+      "الأذكار كاملة بترتيب حصن المسلم، والتفسير ومعاني الكلمات أثناء الاستماع"
+    ]
+  }
+}
