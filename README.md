@@ -1,4 +1,4 @@
-# Quran Journey
+# Muddakir (مُدَّكِر)
 
 Quran memorization tracker (Android app built with Capacitor).
 

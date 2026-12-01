@@ -59,5 +59,6 @@ public class WeatherCheck {
         JSONObject m = texts.optJSONObject(key);
         if (m == null) return;
         Bubble.show(c, m.optString("text", ""), m.optString("sub", ""));
+        Bubble.weatherNotify(c, m.optString("title", "Muddakir"), m.optString("text", ""), m.optString("sub", ""));
     }
 }

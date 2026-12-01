@@ -48,6 +48,13 @@ public class SideBubblePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void showLater(PluginCall call) {
+        int delay = call.getInt("delay", 10);
+        Scheduler.scheduleOnce(getContext(), call.getString("text", ""), call.getString("sub", ""), delay);
+        call.resolve();
+    }
+
+    @PluginMethod
     public void show(PluginCall call) {
         Bubble.show(getContext().getApplicationContext(), call.getString("text", ""), call.getString("sub", ""));
         call.resolve();

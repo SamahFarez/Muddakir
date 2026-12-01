@@ -4,6 +4,8 @@ import android.app.AlarmManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -25,10 +27,29 @@ public class BubbleReceiver extends BroadcastReceiver {
             JSONArray arr = Scheduler.dhikrItems(c);
             JSONObject o = arr.optJSONObject(k);
             if (o != null) {
+                final PendingResult pr = goAsync();
                 Bubble.show(c, o.optString("text", ""), o.optString("sub", ""));
+                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        pr.finish();
+                    }
+                }, 2500);
                 AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
                 if (am != null) Scheduler.scheduleOne(c, am, k, o.optInt("hour", 8), o.optInt("minute", 0));
             }
+            return;
+        }
+
+        if ("QJ_ONE".equals(action)) {
+            final PendingResult pr = goAsync();
+            Bubble.show(c, intent.getStringExtra("text"), intent.getStringExtra("sub"));
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    pr.finish();
+                }
+            }, 2500);
             return;
         }
 

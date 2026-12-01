@@ -52,10 +52,10 @@ public class Bubble {
 
         final LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding((int) (22 * d), (int) (14 * d), (int) (18 * d), (int) (14 * d));
+        box.setPadding((int) (16 * d), (int) (10 * d), (int) (14 * d), (int) (10 * d));
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{0xFFD94A8C, 0xFFF29BC2});
-        float r = 26 * d;
+        float r = 20 * d;
         bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
         box.setBackground(bg);
         box.setElevation(10 * d);
@@ -63,16 +63,16 @@ public class Bubble {
         TextView t = new TextView(c);
         t.setText(text);
         t.setTextColor(0xFFFFFFFF);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
-        t.setMaxWidth((int) (screenW * 0.78));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        t.setMaxWidth((int) (screenW * 0.6));
         t.setLineSpacing(0, 1.15f);
         box.addView(t);
         if (sub != null && sub.length() > 0) {
             TextView s = new TextView(c);
             s.setText(sub);
             s.setTextColor(0xEEFFFFFF);
-            s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-            s.setMaxWidth((int) (screenW * 0.78));
+            s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            s.setMaxWidth((int) (screenW * 0.6));
             s.setPadding(0, (int) (4 * d), 0, 0);
             box.addView(s);
         }
@@ -87,7 +87,7 @@ public class Bubble {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.END;
-        lp.y = (int) (dm.heightPixels * 0.16);
+        lp.y = (int) (dm.heightPixels * 0.14);
 
         box.setTranslationX(screenW);
         final boolean[] gone = {false};
@@ -112,6 +112,14 @@ public class Bubble {
             @Override
             public void onClick(View v) {
                 hide.run();
+                try {
+                    Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                    if (open != null) {
+                        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                        c.startActivity(open);
+                    }
+                } catch (Exception ignored) {
+                }
             }
         });
         wm.addView(box, lp);
@@ -122,6 +130,39 @@ public class Bubble {
             }
         });
         h.postDelayed(hide, 10000);
+    }
+
+    @SuppressWarnings("deprecation")
+    static void weatherNotify(Context c, String title, String dua, String sub) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel("weather_alerts", "Rain & weather", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("Rain, thunder and wind reminders");
+            ch.enableLights(true);
+            ch.setLightColor(0xFF5B8DEF);
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        PendingIntent pi = open == null ? null : PendingIntent.getActivity(c, 2, open,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(c, "weather_alerts")
+                : new Notification.Builder(c);
+        String big = dua + (sub != null && sub.length() > 0 ? "\n\n" + sub : "");
+        b.setSmallIcon(c.getApplicationInfo().icon)
+                .setContentTitle(title)
+                .setContentText(dua)
+                .setStyle(new Notification.BigTextStyle().setBigContentTitle(title).bigText(big))
+                .setColor(0xFF5B8DEF)
+                .setAutoCancel(true)
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setCategory(Notification.CATEGORY_REMINDER);
+        if (pi != null) b.setContentIntent(pi);
+        try {
+            nm.notify(4242, b.build());
+        } catch (SecurityException ignored) {
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -138,8 +179,11 @@ public class Bubble {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(c, "adhkar_side")
                 : new Notification.Builder(c);
-        b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle(text).setAutoCancel(true);
-        if (sub != null && sub.length() > 0) b.setContentText(sub);
+        String hint = "Allow \"Display over other apps\" for Muddakir to see the side bubble.";
+        String body = (sub != null && sub.length() > 0) ? sub + "\n" + hint : hint;
+        b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle(text).setAutoCancel(true)
+                .setContentText(sub != null && sub.length() > 0 ? sub : hint)
+                .setStyle(new Notification.BigTextStyle().bigText(body));
         if (pi != null) b.setContentIntent(pi);
         try {
             nm.notify((int) (System.currentTimeMillis() % 100000), b.build());

@@ -1,6 +1,6 @@
 {
   "appId": "com.hifzjourney.app",
-  "appName": "Quran Journey",
+  "appName": "Muddakir",
   "webDir": "www",
   "plugins": {
     "LocalNotifications": {

@@ -67,6 +67,18 @@ public class Scheduler {
                 pending(c, "QJ_DHIKR", DHIKR_BASE + k, k));
     }
 
+    static void scheduleOnce(Context c, String text, String sub, int delaySeconds) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, BubbleReceiver.class);
+        i.setAction("QJ_ONE");
+        i.putExtra("text", text);
+        i.putExtra("sub", sub);
+        PendingIntent p = PendingIntent.getBroadcast(c, 6998, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delaySeconds * 1000L, p);
+    }
+
     static void scheduleWeather(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
