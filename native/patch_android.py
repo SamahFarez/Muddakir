@@ -9,6 +9,11 @@ for f in os.listdir(src):
     if f.endswith(".java"):
         shutil.copy(os.path.join(src, f), os.path.join(pkg, f))
 
+# widget resources (layouts, drawables, provider info, strings)
+res_src = os.path.join("native", "res")
+if os.path.isdir(res_src):
+    shutil.copytree(res_src, os.path.join(base, "res"), dirs_exist_ok=True)
+
 mf = os.path.join(base, "AndroidManifest.xml")
 m = open(mf, encoding="utf-8").read()
 perms = (
@@ -27,5 +32,20 @@ recv = (
 )
 if "BubbleReceiver" not in m:
     m = m.replace("</application>", recv + "    </application>", 1)
+widgets = ""
+for cls, info, label in [("WidgetStart", "qj_widget_start_info", "qj_w_start"), ("WidgetAdhkar", "qj_widget_adhkar_info", "qj_w_adhkar"),
+                         ("WidgetProgress", "qj_widget_progress_info", "qj_w_progress"), ("WidgetTasbih", "qj_widget_tasbih_info", "qj_w_tasbih")]:
+    if cls in m:
+        continue
+    widgets += (
+        f'        <receiver android:name=".{cls}" android:exported="true" android:label="@string/{label}">\n'
+        '            <intent-filter>\n'
+        '                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n'
+        '            </intent-filter>\n'
+        f'            <meta-data android:name="android.appwidget.provider" android:resource="@xml/{info}" />\n'
+        '        </receiver>\n'
+    )
+if widgets:
+    m = m.replace("</application>", widgets + "    </application>", 1)
 open(mf, "w", encoding="utf-8").write(m)
-print("Side bubble native code added. Files:", sorted(os.listdir(pkg)))
+print("Native code added (side bubble + widgets). Files:", sorted(os.listdir(pkg)))

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qj_w_start">Muddakir · Start</string>
+    <string name="qj_w_adhkar">Muddakir · Adhkar</string>
+    <string name="qj_w_progress">Muddakir · My hifz</string>
+    <string name="qj_w_tasbih">Muddakir · Tasbih</string>
+    <string name="qj_w_start_desc">Start listening and repeating, or revise, in one tap</string>
+    <string name="qj_w_adhkar_desc">Morning, evening or sleep adhkar, depending on the time</string>
+    <string name="qj_w_progress_desc">How much of the Quran you have memorized, your streak and today</string>
+    <string name="qj_w_tasbih_desc">Tap to count SubhanAllah, Alhamdulillah, Allahu akbar</string>
+</resources>

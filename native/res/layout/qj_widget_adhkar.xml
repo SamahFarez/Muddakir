@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_adk_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:background="@drawable/qj_widget_dark" android:padding="14dp" android:gravity="center_vertical">
+    <ImageView android:id="@+id/w_adk_icon" android:layout_width="40dp" android:layout_height="40dp"
+        android:background="@drawable/qj_widget_btn" android:padding="8dp" android:src="@drawable/qj_ic_sun" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:orientation="vertical" android:layout_marginStart="12dp">
+        <TextView android:id="@+id/w_adk_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="أذكار الصباح" android:textColor="#FFFFE3EF" android:textSize="20sp" android:textStyle="bold" android:maxLines="1" />
+        <TextView android:id="@+id/w_adk_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#B3FFFFFF" android:textSize="12sp" android:maxLines="1" />
+        <TextView android:id="@+id/w_adk_sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#FFF4A9C6" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>

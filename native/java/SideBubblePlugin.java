@@ -55,6 +55,23 @@ public class SideBubblePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void updateWidgets(PluginCall call) {
+        String j = call.getString("json", "{}");
+        Scheduler.prefs(getContext()).edit().putString("widget_json", j).apply();
+        Widgets.refreshAll(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void consumeLaunch(PluginCall call) {
+        String go = Scheduler.prefs(getContext()).getString("launch_go", "");
+        Scheduler.prefs(getContext()).edit().remove("launch_go").apply();
+        JSObject r = new JSObject();
+        r.put("go", go);
+        call.resolve(r);
+    }
+
+    @PluginMethod
     public void status(PluginCall call) {
         JSObject r = new JSObject();
         r.put("granted", Bubble.canDraw(getContext()));
