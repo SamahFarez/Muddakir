@@ -6,7 +6,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/qj_widget_progress"
-    android:previewLayout="@layout/qj_widget_progress"
-    android:previewImage="@mipmap/ic_launcher"
+    
+    android:previewImage="@drawable/qj_prev_progress"
     android:description="@string/qj_w_progress_desc"
     android:widgetCategory="home_screen" />

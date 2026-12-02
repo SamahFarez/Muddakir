@@ -6,11 +6,8 @@
         android:background="@drawable/qj_widget_btn" android:padding="8dp" android:src="@drawable/qj_ic_sun" />
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:orientation="vertical" android:layout_marginStart="12dp">
-        <TextView android:id="@+id/w_adk_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="أذكار الصباح" android:textColor="#FFFFE3EF" android:textSize="20sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/w_adk_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#B3FFFFFF" android:textSize="12sp" android:maxLines="1" />
-        <TextView android:id="@+id/w_adk_sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFF4A9C6" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+        <ImageView android:id="@+id/w_adk_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" />
+        <ImageView android:id="@+id/w_adk_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" />
+        <ImageView android:id="@+id/w_adk_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" />
     </LinearLayout>
 </LinearLayout>

@@ -5,14 +5,12 @@
     <LinearLayout android:id="@+id/w_listen_box" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
         android:orientation="vertical" android:gravity="center" android:background="@drawable/qj_widget_chip" android:padding="6dp">
         <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/qj_ic_play" />
-        <TextView android:id="@+id/w_listen" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="استمع وكرر" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:layout_marginTop="2dp" />
+        <ImageView android:id="@+id/w_listen" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:adjustViewBounds="true" android:scaleType="fitStart" />
     </LinearLayout>
     <FrameLayout android:layout_width="8dp" android:layout_height="1dp" />
     <LinearLayout android:id="@+id/w_revise_box" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
         android:orientation="vertical" android:gravity="center" android:background="@drawable/qj_widget_chip" android:padding="6dp">
         <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/qj_ic_revise" />
-        <TextView android:id="@+id/w_revise" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="راجع" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:layout_marginTop="2dp" />
+        <ImageView android:id="@+id/w_revise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:adjustViewBounds="true" android:scaleType="fitStart" />
     </LinearLayout>
 </LinearLayout>

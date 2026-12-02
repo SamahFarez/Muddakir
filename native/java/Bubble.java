@@ -73,6 +73,7 @@ public class Bubble {
         TextView t = new TextView(c);
         t.setText(text);
         t.setTextColor(0xFFFFFFFF);
+        t.setTypeface(Widgets.font(c, Widgets.hasArabic(text) ? Widgets.ARABIC : Widgets.BOLD));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         t.setMaxWidth((int) (screenW * 0.55));
         t.setLineSpacing(0, 1.15f);
@@ -81,6 +82,7 @@ public class Bubble {
             TextView s = new TextView(c);
             s.setText(sub);
             s.setTextColor(0xEEFFFFFF);
+            s.setTypeface(Widgets.font(c, Widgets.hasArabic(sub) ? Widgets.ARABIC : Widgets.SEMI));
             s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
             s.setMaxWidth((int) (screenW * 0.55));
             s.setPadding(0, (int) (4 * d), 0, 0);

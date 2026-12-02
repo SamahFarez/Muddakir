@@ -2,10 +2,8 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_tas_root"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/qj_widget_dark" android:padding="12dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center">
-        <TextView android:id="@+id/w_tas_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="سُبْحَانَ اللَّهِ" android:textColor="#FFFFE3EF" android:textSize="22sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/w_tas_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="0 / 33" android:textColor="#FFF4A9C6" android:textSize="14sp" android:textStyle="bold" android:layout_marginTop="2dp" />
+        <ImageView android:id="@+id/w_tas_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" />
+        <ImageView android:id="@+id/w_tas_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:adjustViewBounds="true" android:scaleType="fitStart" />
         <ProgressBar android:id="@+id/w_tas_bar" style="@android:style/Widget.ProgressBar.Horizontal"
             android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="8dp"
             android:max="100" android:progressDrawable="@drawable/qj_widget_bar" />

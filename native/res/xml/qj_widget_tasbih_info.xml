@@ -6,7 +6,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/qj_widget_tasbih"
-    android:previewLayout="@layout/qj_widget_tasbih"
-    android:previewImage="@mipmap/ic_launcher"
+    
+    android:previewImage="@drawable/qj_prev_tasbih"
     android:description="@string/qj_w_tasbih_desc"
     android:widgetCategory="home_screen" />
