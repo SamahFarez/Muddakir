@@ -62,7 +62,7 @@ public class Bubble {
 
         final LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding((int) (14 * d), (int) (8 * d), (int) (12 * d), (int) (8 * d));
+        box.setPadding((int) (18 * d), (int) (8 * d), (int) (16 * d), (int) (8 * d));
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{0xFF8A5CDB, 0xFFE58FC0});
         float r = 20 * d;
@@ -74,8 +74,11 @@ public class Bubble {
         t.setText(text);
         t.setTextColor(0xFFFFFFFF);
         t.setTypeface(Widgets.font(c, Widgets.hasArabic(text) ? Widgets.ARABIC : Widgets.BOLD));
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        t.setMaxWidth((int) (screenW * 0.55));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setMinWidth((int) (screenW * 0.5));
+        t.setMaxWidth((int) (screenW * 0.82));
         t.setLineSpacing(0, 1.15f);
         box.addView(t);
         if (sub != null && sub.length() > 0) {
@@ -84,7 +87,7 @@ public class Bubble {
             s.setTextColor(0xEEFFFFFF);
             s.setTypeface(Widgets.font(c, Widgets.hasArabic(sub) ? Widgets.ARABIC : Widgets.SEMI));
             s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-            s.setMaxWidth((int) (screenW * 0.55));
+            s.setMaxWidth((int) (screenW * 0.82));
             s.setPadding(0, (int) (4 * d), 0, 0);
             box.addView(s);
         }

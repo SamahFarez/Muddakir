@@ -1385,9 +1385,9 @@ async function reschedule(){
   const p=state.dpop,sb=SB(),useBubble=!!sb&&p.style==="bubble";
   if(sb){try{
     const items=[];if(p.on&&useBubble){const a=toMin(p.from),b=toMin(p.to),span=((b-a+1440)%1440)||1440;let n=0;
-      for(let off=0;off<span&&n<96;off+=p.every){const m=(a+off)%1440,x=DHIKR[n%DHIKR.length];items.push({hour:Math.floor(m/60),minute:m%60,text:x.ar,sub:LANG==="ar"?"":trString(x.m)});n++;}}
+      for(let off=0;off<span&&n<96;off+=p.every){const m=(a+off)%1440,x=DHIKR[n%DHIKR.length];items.push({hour:Math.floor(m/60),minute:m%60,text:LANG==="ar"?x.ar:(x.tr||x.ar),sub:""});n++;}}
     if(useBubble) state.reminders.forEach(r=>{if(!r.on) return;const t=toMin(r.time);items.push({hour:Math.floor(t/60),minute:t%60,days:r.days,text:r.label||trString(REM_TYPES[r.type]+" time"),sub:trString(r.type==="adhkar"?"Take a moment to remember Allah.":"Tap to open")});});
-    if(useBubble) ["morning","evening","sleep"].forEach(k=>{const r=state.adkRem[k];if(!r||!r.on) return;const t=toMin(r.time);items.push({hour:Math.floor(t/60),minute:t%60,text:ADK[k].ar,sub:trString(ADK[k].t)+" · "+trString("Tap to open")});});
+    if(useBubble) ["morning","evening","sleep"].forEach(k=>{const r=state.adkRem[k];if(!r||!r.on) return;const t=toMin(r.time);items.push({hour:Math.floor(t/60),minute:t%60,text:LANG==="ar"?ADK[k].ar:trString(ADK[k].t),sub:""});});
     await sb.scheduleDhikr({json:JSON.stringify(items)});
     const w=state.wx;await sb.setWeather({json:JSON.stringify({on:!!(w.on&&w.lat!=null),lat:w.lat,lon:w.lon,from:w.from,to:w.to,texts:wxTexts()})});
   }catch(e){}}
@@ -2220,7 +2220,7 @@ document.addEventListener("click",e=>{
       renderAdhkar();break;}
     case "adkplay":{const s2=+b.dataset.s;L().s=s2;state.startMode="listen";playSeg(s2,+b.dataset.f,+b.dataset.t);break;}
     case "adkrem":{const k=b.dataset.k;state.adkRem[k].on=!state.adkRem[k].on;saveL();renderAdhkar();renderSettings();scheduleSoon();if(sheetFn){refreshSheet();const t=document.getElementById("adkt");if(t) t.addEventListener("change",e=>{state.adkRem[adkTab].time=e.target.value;saveL();scheduleSoon();renderAdhkar();});}break;}
-    case "dptest":{const sb=SB();if(sb){const d=DHIKR[Math.floor(Math.random()*DHIKR.length)];sb.showLater({text:d.ar,sub:LANG==="ar"?"":trString(d.m),delay:10}).catch(()=>{});toast("Leave the app now: the bubble appears in 10 seconds");}else toast("This works in the Android app");break;}
+    case "dptest":{const sb=SB();if(sb){const d=DHIKR[Math.floor(Math.random()*DHIKR.length)];sb.showLater({text:LANG==="ar"?d.ar:(d.tr||d.ar),sub:"",delay:10}).catch(()=>{});toast("Leave the app now: the bubble appears in 10 seconds");}else toast("This works in the Android app");break;}
     case "smode":state.startMode=b.dataset.v;if(!draft) draft=defaultDraft("new");saveL();renderListen();break;
     case "sbegin":beginSession();break;
     case "spause":if(SES.pauseAt){SES.paused+=Date.now()-SES.pauseAt;SES.pauseAt=0;}else SES.pauseAt=Date.now();renderSession();break;
@@ -2248,7 +2248,7 @@ document.addEventListener("click",e=>{
     case "dreset":{const i=+b.dataset.i;if(state.dhikr.d===today()){state.dhikr.c[i]=0;saveL();renderAdhkar();}break;}
     case "dpon":state.dpop.on=!state.dpop.on;saveL();renderAdhkar();scheduleSoon();break;
     case "dpev":state.dpop.every=+b.dataset.v;saveL();renderAdhkar();scheduleSoon();break;
-    case "dpnow":{const sb=SB();if(sb&&state.dpop.style==="bubble"){const d=DHIKR[Math.floor(Math.random()*DHIKR.length)];sb.show({text:d.ar,sub:LANG==="ar"?"":trString(d.m)}).catch(()=>{});}showPop();break;}
+    case "dpnow":{const sb=SB();if(sb&&state.dpop.style==="bubble"){const d=DHIKR[Math.floor(Math.random()*DHIKR.length)];sb.show({text:LANG==="ar"?d.ar:(d.tr||d.ar),sub:""}).catch(()=>{});}showPop();break;}
     case "dpstyle":state.dpop.style=b.dataset.v;saveL();checkBubble();renderAdhkar();scheduleSoon();break;
     case "dpperm":{const sb=SB();if(sb) sb.requestDraw().catch(()=>{});break;}
     case "dppermm":{document.getElementById("modal").classList.remove("open");const sb=SB();if(sb) sb.requestDraw().catch(()=>{});break;}
