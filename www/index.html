@@ -2416,13 +2416,14 @@ const HLP={s:0,d:null,err:false};
 function mmode(){const m=L().mm;return m||(LANG==="ar"?"ar":"ph");}
 function mmSeg(){const m=mmode();return `<div class="seg full hseg">${[["ar","Arabic"],["ph","Phonetic"],["mean","Meaning"]].map(([k,l])=>`<button class="${m===k?"on":""}" data-act="lmm" data-v="${k}">${l}</button>`).join("")}</div>`;}
 const HLPP={};
-function fetchT(u,ms){const ac=window.AbortController?new AbortController():null;const t=setTimeout(()=>{try{ac&&ac.abort();}catch(e){}},ms||15000);return fetch(u,ac?{signal:ac.signal,cache:"no-store"}:{}).then(r=>{clearTimeout(t);if(!r.ok) throw new Error("http "+r.status);return r.json();},e=>{clearTimeout(t);throw e;});}
+function fetchT(u,ms){const ac=window.AbortController?new AbortController():null;const t=setTimeout(()=>{try{ac&&ac.abort();}catch(e){}},ms||15000);return fetch(u,ac?{signal:ac.signal}:{}).then(r=>{clearTimeout(t);if(!r.ok) throw new Error("http "+r.status);return r.json();},e=>{clearTimeout(t);throw e;});}
+const QAPI="https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/";
 function helpData(s){if(HLPP[s]) return HLPP[s];const k="qj-tr-"+s;const c=lsGet(k);if(c&&c.ph&&c.ph.length) return (HLPP[s]=Promise.resolve(c));
-  const base="https://api.alquran.cloud/v1/surah/"+s;
-  const one=ed=>fetchT(base+"/"+ed).then(j=>j.data.ayahs.map(x=>x.text));
-  HLPP[s]=fetchT(base+"/editions/en.transliteration,fr.hamidullah,en.sahih").then(j=>({ph:j.data[0].ayahs.map(x=>x.text),fr:j.data[1].ayahs.map(x=>x.text),en:j.data[2].ayahs.map(x=>x.text)}))
-   .catch(()=>Promise.all([one("en.transliteration"),one("fr.hamidullah").catch(()=>[]),one("en.sahih").catch(()=>[])]).then(([ph,fr,en])=>({ph,fr,en})))
-   .then(o=>{lsSet(k,o);return o;}).catch(e=>{delete HLPP[s];throw e;});return HLPP[s];}
+  const ac=j=>j.data.map(d=>d.ayahs.map(x=>x.text));
+  const fromCloud=()=>fetchT("https://api.alquran.cloud/v1/surah/"+s+"/editions/en.transliteration,fr.hamidullah,en.sahih",9000).then(j=>{const [ph,fr,en]=ac(j);return {ph,fr,en};});
+  const cdn=ed=>fetchT(QAPI+ed+"/"+s+".json",20000).then(j=>j.chapter.map(x=>x.text));
+  const fromCdn=()=>Promise.all([cdn("ara-quranphoneticst"),cdn("fra-muhammadhamidul").catch(()=>[]),cdn("eng-ummmuhammad").catch(()=>[])]).then(([ph,fr,en])=>({ph,fr,en}));
+  HLPP[s]=fromCloud().catch(fromCdn).then(o=>{if(!o.ph||!o.ph.length) throw new Error("empty");lsSet(k,o);return o;}).catch(e=>{delete HLPP[s];throw e;});return HLPP[s];}
 const TXV={s:0,d:null,chunk:0,manual:false,err:false};
 async function showTx(s,a){const ch=Math.floor(((a||1)-1)/WCH);if(TXV.s===s&&TXV.d){if(!TXV.manual) TXV.chunk=ch;renderMushaf();return;}
   TXV.s=s;TXV.d=null;TXV.err=false;TXV.chunk=ch;TXV.manual=false;renderMushaf();let d=null,er=false;try{d=await helpData(s);}catch(e){er=true;}if(TXV.s!==s) return;TXV.d=d;TXV.err=er;renderMushaf();}
