@@ -12,6 +12,34 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "SideBubble")
 public class SideBubblePlugin extends Plugin {
+    static SideBubblePlugin instance;
+
+    @Override
+    public void load() {
+        instance = this;
+    }
+
+    static void emitMedia(String action) {
+        SideBubblePlugin p = instance;
+        if (p == null) return;
+        JSObject o = new JSObject();
+        o.put("action", action);
+        p.notifyListeners("mediaAction", o, true);
+    }
+
+    @PluginMethod
+    public void mediaNotify(PluginCall call) {
+        MediaNotif.show(getContext(), call.getString("title", ""), call.getString("sub", ""), Boolean.TRUE.equals(call.getBoolean("playing", false)),
+                call.getString("lPause", "Pause"), call.getString("lPlay", "Play"), call.getString("lStop", "Stop"));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void mediaClear(PluginCall call) {
+        MediaNotif.clear(getContext());
+        call.resolve();
+    }
+
 
     @PluginMethod
     public void canDraw(PluginCall call) {

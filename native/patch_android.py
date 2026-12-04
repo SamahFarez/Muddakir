@@ -30,6 +30,9 @@ recv = (
     '            </intent-filter>\n'
     '        </receiver>\n'
 )
+media = '        <receiver android:name=".MediaNotif" android:exported="false" />\n'
+if "MediaNotif" not in m:
+    m = m.replace("</application>", media + "    </application>", 1)
 if "BubbleReceiver" not in m:
     m = m.replace("</application>", recv + "    </application>", 1)
 widgets = ""
