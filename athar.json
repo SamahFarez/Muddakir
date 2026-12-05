@@ -6,7 +6,7 @@
   "icon": "athar-icon.png",
   "c1": "#8A5CDB",
   "c2": "#F4A9C8",
-  "version": "1.0",
+  "version": "1.1",
   "tagline": {
     "en": "Memorize the Quran, revise it, and remember Allah",
     "fr": "Mémorisez le Coran, révisez-le et souvenez-vous d'Allah",
@@ -19,19 +19,19 @@
   },
   "changes": {
     "en": [
-      "New name and icon: Muddakir",
-      "Welcome screens, My hifz page with surahs and juz, notification bell",
-      "Full adhkar in Hisn al-Muslim order, tafsir and word meanings while listening"
+      "Daily wird: pick up where you stopped, with reminders and a widget",
+      "Quran tab with real mushaf pages (Hafs and Warsh), tafsir, reasons of revelation and notes on each ayah",
+      "New themes, morning adhkar in a short or full version, and new widgets to listen to the Quran"
     ],
     "fr": [
-      "Nouveau nom et nouvelle icône : Muddakir",
-      "Écrans d'accueil, page Mon hifz avec sourates et juz, cloche de notifications",
-      "Adhkar complets dans l'ordre de Hisn al-Muslim, tafsir et sens des mots pendant l'écoute"
+      "Wird quotidien : reprenez là où vous vous êtes arrêté, avec rappels et widget",
+      "Onglet Coran avec de vraies pages de mushaf (Hafs et Warsh), tafsir, causes de la révélation et notes sur chaque verset",
+      "Nouveaux thèmes, adhkar du matin en version courte ou complète, et nouveaux widgets pour écouter le Coran"
     ],
     "ar": [
-      "اسم وأيقونة جديدان: مُدَّكِر",
-      "شاشات ترحيب، وصفحة حفظي بالسور والأجزاء، وجرس الإشعارات",
-      "الأذكار كاملة بترتيب حصن المسلم، والتفسير ومعاني الكلمات أثناء الاستماع"
+      "الورد اليومي: أكمل من حيث توقفت، مع تذكيرات وأداة على الشاشة",
+      "تبويب القرآن بصفحات مصحف حقيقية (حفص وورش)، مع التفسير وأسباب النزول وملاحظاتك على كل آية",
+      "ألوان جديدة، وأذكار الصباح مختصرة أو كاملة، وأدوات جديدة للاستماع إلى القرآن"
     ]
   }
 }
