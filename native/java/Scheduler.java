@@ -35,6 +35,14 @@ public class Scheduler {
         }
     }
 
+    static JSONArray pool(Context c) {
+        try {
+            return new JSONArray(prefs(c).getString("dhikr_pool", "[]"));
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
     static JSONObject weather(Context c) {
         try {
             return new JSONObject(prefs(c).getString("weather", "{}"));
@@ -63,8 +71,18 @@ public class Scheduler {
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
         if (cal.getTimeInMillis() <= System.currentTimeMillis() + 5000) cal.add(Calendar.DAY_OF_YEAR, 1);
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(),
-                pending(c, "QJ_DHIKR", DHIKR_BASE + k, k));
+        PendingIntent pi = pending(c, "QJ_DHIKR", DHIKR_BASE + k, k);
+        boolean exact = android.os.Build.VERSION.SDK_INT < 31;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31) exact = am.canScheduleExactAlarms();
+        } catch (Exception ignored) {
+        }
+        try {
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+        } catch (SecurityException e) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+        }
     }
 
     static void scheduleOnce(Context c, String text, String sub, int delaySeconds) {

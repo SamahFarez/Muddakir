@@ -62,7 +62,8 @@ public class SideBubblePlugin extends Plugin {
     @PluginMethod
     public void scheduleDhikr(PluginCall call) {
         String json = call.getString("json", "[]");
-        Scheduler.prefs(getContext()).edit().putString("dhikr", json).apply();
+        String pool = call.getString("pool", "[]");
+        Scheduler.prefs(getContext()).edit().putString("dhikr", json).putString("dhikr_pool", pool).apply();
         Scheduler.scheduleDhikr(getContext());
         call.resolve();
     }

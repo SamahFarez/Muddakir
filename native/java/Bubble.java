@@ -33,19 +33,45 @@ public class Bubble {
         }
     }
 
+    /* one bubble at a time: if one is on screen, keep only the newest waiting one */
+    static boolean showing = false;
+    static String[] waiting = null;
+    static long lastShown = 0;
+
+    static void next(final Context c) {
+        showing = false;
+        if (waiting != null) {
+            final String[] w = waiting;
+            waiting = null;
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    show(c, w[0], w[1]);
+                }
+            }, 1500);
+        }
+    }
+
     static void show(final Context c, final String text, final String sub) {
         new Handler(Looper.getMainLooper()).post(new Runnable() {
             @Override
             public void run() {
+                if (showing) {
+                    waiting = new String[]{text, sub};
+                    return;
+                }
                 if (!canDraw(c)) {
                     status(c, "no_permission");
                     notifyFallback(c, text, sub, true);
                     return;
                 }
                 try {
+                    showing = true;
+                    lastShown = System.currentTimeMillis();
                     addBubble(c, text, sub);
                     status(c, "shown");
                 } catch (Exception e) {
+                    showing = false;
                     status(c, "error: " + e.getClass().getSimpleName() + " " + e.getMessage());
                     notifyFallback(c, text, sub, false);
                 }
@@ -112,29 +138,51 @@ public class Bubble {
             public void run() {
                 if (gone[0]) return;
                 gone[0] = true;
-                box.animate().translationX(box.getWidth() + 40 * d).setDuration(350).withEndAction(new Runnable() {
+                box.animate().translationX(box.getWidth() + 40 * d).setDuration(300).withEndAction(new Runnable() {
                     @Override
                     public void run() {
                         try {
                             wm.removeView(box);
                         } catch (Exception ignored) {
                         }
+                        next(c);
                     }
                 }).start();
             }
         };
-        box.setOnClickListener(new View.OnClickListener() {
+        /* tap = hide; swipe right = hide; never opens the app */
+        final float slop = 8 * d;
+        box.setOnTouchListener(new View.OnTouchListener() {
+            float x0 = 0;
+            boolean moved = false;
+
             @Override
-            public void onClick(View v) {
-                hide.run();
-                try {
-                    Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-                    if (open != null) {
-                        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                        c.startActivity(open);
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        x0 = e.getRawX();
+                        moved = false;
+                        h.removeCallbacks(hide);
+                        return true;
+                    case android.view.MotionEvent.ACTION_MOVE: {
+                        float dx = e.getRawX() - x0;
+                        if (Math.abs(dx) > slop) moved = true;
+                        box.setTranslationX(Math.max(0, dx));
+                        return true;
                     }
-                } catch (Exception ignored) {
+                    case android.view.MotionEvent.ACTION_UP:
+                    case android.view.MotionEvent.ACTION_CANCEL: {
+                        float dx = e.getRawX() - x0;
+                        if (!moved || dx > 50 * d || dx < -50 * d) {
+                            hide.run();
+                        } else {
+                            box.animate().translationX(0).setDuration(200).start();
+                            h.postDelayed(hide, 4000);
+                        }
+                        return true;
+                    }
                 }
+                return false;
             }
         });
         wm.addView(box, lp);

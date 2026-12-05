@@ -40,16 +40,31 @@ public class BubbleReceiver extends BroadcastReceiver {
                 return;
             }
             if (o != null) {
+                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                if (am != null) Scheduler.scheduleOne(c, am, k, o.optInt("hour", 8), o.optInt("minute", 0));
+                /* skip alarms that arrive late (phone was asleep): they would all pop together */
+                java.util.Calendar now = java.util.Calendar.getInstance();
+                int nowM = now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE);
+                int want = o.optInt("hour", 8) * 60 + o.optInt("minute", 0);
+                int late = ((nowM - want) % 1440 + 1440) % 1440;
+                if (late > 10 && late < 1435) return;
+                String text = o.optString("text", "");
+                if (o.optBoolean("pool", false)) {
+                    JSONArray pool = Scheduler.pool(c);
+                    if (pool.length() > 0) {
+                        int i = Scheduler.prefs(c).getInt("pool_i", 0);
+                        text = pool.optString(((i % pool.length()) + pool.length()) % pool.length(), text);
+                        Scheduler.prefs(c).edit().putInt("pool_i", i + 1).apply();
+                    }
+                }
                 final PendingResult pr = goAsync();
-                Bubble.show(c, o.optString("text", ""), o.optString("sub", ""));
+                Bubble.show(c, text, o.optString("sub", ""));
                 new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                     @Override
                     public void run() {
                         pr.finish();
                     }
                 }, 2500);
-                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-                if (am != null) Scheduler.scheduleOne(c, am, k, o.optInt("hour", 8), o.optInt("minute", 0));
             }
             return;
         }
