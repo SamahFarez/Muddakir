@@ -69,6 +69,23 @@ public class SideBubblePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void shareText(PluginCall call) {
+        String text = call.getString("text", "");
+        String title = call.getString("title", "Share");
+        try {
+            android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(android.content.Intent.EXTRA_TEXT, text);
+            android.content.Intent chooser = android.content.Intent.createChooser(send, title);
+            chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(chooser);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("share failed");
+        }
+    }
+
+    @PluginMethod
     public void setWeather(PluginCall call) {
         String json = call.getString("json", "{}");
         Scheduler.prefs(getContext()).edit().putString("weather", json).apply();
