@@ -3334,10 +3334,22 @@ function qPageHTML(){const q=QR(),d=QPG.d,n=QPG.n||q.page||1,m=qMus();const s=d?
   ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{if(t){clearTimeout(t);t=null;}},{passive:true}));
   document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#qpage")) e.preventDefault();});})();
 const QTX={};
-function qText(s){const k=QR().riw+s;if(QTX[k]) return QTX[k];qrText(QR().riw,s).then(a=>{QTX[k]=a;if(sheetFn){refreshSheet();if(document.getElementById("qabody")) loadAyahTab();}}).catch(()=>{});return null;}
-function pageAyahSheet(){return ()=>{const d=QPG.d;const ays=((d&&d.ays)||[]).filter(([s,a])=>{const t=qText(s);return !t||!!t[a-1];});
+/* image mushafs are laid out with the page index in Hafs numbering, so their text must use the same numbering.
+   Warsh image pages: Warsh text numbered like Hafs (fawazahmed0), and the Warsh number is shown from the KFGQPC data. */
+function qImgMode(){return qMus()!=="warsh";}
+function qText(s){const img=qImgMode(),k=QR().riw+(img?"h":"g")+s;if(QTX[k]) return QTX[k];(QR().riw==="warsh"&&img?warshSurah(s):qrText(QR().riw,s)).then(a=>{QTX[k]=a;if(sheetFn){refreshSheet();if(document.getElementById("qabody")) loadAyahTab();}}).catch(()=>{});return null;}
+const WMAP={};
+function wNorm(t){return String(t||"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0621-\u064A]/g,"").replace(/[ءؤئ]/g,"");}
+function wMap(s){if(WMAP[s]) return WMAP[s];if(!WSD||typeof WSD.then==="function"&&!WSD.__done) return null;const H=QTX["warshh"+s];if(!H) return null;
+  const W=[];Object.values(WSD.__D.P).forEach(rows=>rows.forEach(r=>{if(r[0]===s) W[r[1]-1]=r[4].replace(/\s*[٠-٩0-9]+\s*$/,"");}));if(!W.length) return null;
+  const cum=a=>{const o=[0];a.forEach((t,i)=>o.push(o[i]+wNorm(t).length));return o;};const cH=cum(H),cW=cum(W),LH=cH[H.length]||1,LW=cW[W.length]||1;
+  const m=[];let j=0;for(let i=0;i<H.length;i++){const ph=cH[i]/LH;while(j+1<W.length&&cW[j+1]/LW<=ph+0.0015) j++;m[i]=j+1;}
+  m[H.length-1]=W.length;WMAP[s]=m;return m;}
+function dispA(s,a){if(QR().riw!=="warsh"||!qImgMode()) return a;const m=wMap(s);return m&&m[a-1]?m[a-1]:a;}
+function wPrep(){if(QR().riw!=="warsh"||!qImgMode()||WSD&&WSD.__D) return;Promise.resolve(warshData()).then(D=>{WSD.__D=D;WSD.__done=true;if(sheetFn) refreshSheet();}).catch(()=>{});}
+function pageAyahSheet(){wPrep();return ()=>{const d=QPG.d;const ays=((d&&d.ays)||[]).filter(([s,a])=>{const t=qText(s);return !t||!!t[a-1];});
   const rows=ays.map(([s,a])=>{const t=qText(s);const w=t&&t[a-1]?stripBasm(s,t[a-1]).split(/\s+/).slice(0,5).join(" "):"";
-    return `<button class="qsrow" data-act="qpa" data-s="${s}" data-a="${a}"><span class="num qsn">${a}</span><span class="qst"><b class="ar" style="font-size:18px;font-weight:400">${esc(w)||"…"}</b><small class="num">${sName(s)} · ${s}:${a}</small></span><span></span></button>`;}).join("");
+    return `<button class="qsrow" data-act="qpa" data-s="${s}" data-a="${a}"><span class="num qsn">${dispA(s,a)}</span><span class="qst"><b class="ar" style="font-size:18px;font-weight:400">${esc(w)||"…"}</b><small class="num">${sName(s)} · ${s}:${dispA(s,a)}</small></span><span></span></button>`;}).join("");
   return `<div class="sh-head"><div><h2>Ayahs on this page</h2></div>${closeBtn}</div><div class="muted" style="font-size:12.5px;margin:-4px 0 8px">Pick one for its tafsir, reasons of revelation, bookmark or recitation.</div><div class="qslist">${rows||`<div class="muted" style="padding:12px">Loading…</div>`}</div>`;};}
 function ayahText(s,a){const d=QPG.d;if(d&&d.warsh){const r=d.warsh.find(x=>x[0]===s&&x[1]===a);if(r) return r[4].replace(/\s*[٠-٩]+\s*$/,"");}
   const q=QR();if(QRT.ayahs&&q.s===s&&!qPageMode()) return stripBasm(s,QRT.ayahs[a-1]||"");const t=qText(s);return t&&t[a-1]?stripBasm(s,t[a-1]):"";}
