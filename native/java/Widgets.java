@@ -49,7 +49,7 @@ public class Widgets {
 
     static void refreshAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        Class<?>[] all = {WidgetStart.class, WidgetAdhkar.class, WidgetProgress.class, WidgetTasbih.class};
+        Class<?>[] all = {WidgetStart.class, WidgetAdhkar.class, WidgetProgress.class, WidgetTasbih.class, WidgetWird.class, WidgetListen.class, WidgetAyah.class};
         for (Class<?> k : all) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
             if (ids == null || ids.length == 0) continue;
@@ -58,6 +58,16 @@ public class Widgets {
             u.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
             c.sendBroadcast(u);
         }
+    }
+
+    static void refreshOne(Context c, Class<?> k) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
+        if (ids == null || ids.length == 0) return;
+        Intent u = new Intent(c, k);
+        u.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+        u.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+        c.sendBroadcast(u);
     }
 
     static final int ARABIC = 0, BOLD = 1, SEMI = 2, DISPLAY = 3;

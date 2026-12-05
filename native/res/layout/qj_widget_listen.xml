@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_lis_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:background="@drawable/qj_widget_bg" android:padding="12dp" android:gravity="center_vertical">
+    <ImageView android:id="@+id/w_lis_play" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/qj_widget_round" android:padding="13dp" android:src="@drawable/qj_ic_play" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp" android:layout_marginEnd="8dp">
+        <ImageView android:id="@+id/w_lis_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" />
+        <ImageView android:id="@+id/w_lis_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" android:layout_marginTop="2dp" />
+    </LinearLayout>
+    <ImageView android:id="@+id/w_lis_stop" android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/qj_widget_chip" android:padding="11dp" android:src="@drawable/qj_ic_stop" />
+</LinearLayout>

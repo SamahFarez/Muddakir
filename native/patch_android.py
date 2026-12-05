@@ -37,7 +37,8 @@ if "BubbleReceiver" not in m:
     m = m.replace("</application>", recv + "    </application>", 1)
 widgets = ""
 for cls, info, label in [("WidgetStart", "qj_widget_start_info", "qj_w_start"), ("WidgetAdhkar", "qj_widget_adhkar_info", "qj_w_adhkar"),
-                         ("WidgetProgress", "qj_widget_progress_info", "qj_w_progress"), ("WidgetTasbih", "qj_widget_tasbih_info", "qj_w_tasbih")]:
+                         ("WidgetProgress", "qj_widget_progress_info", "qj_w_progress"), ("WidgetTasbih", "qj_widget_tasbih_info", "qj_w_tasbih"),
+                         ("WidgetWird", "qj_widget_wird_info", "qj_w_wird"), ("WidgetListen", "qj_widget_listen_info", "qj_w_listen"), ("WidgetAyah", "qj_widget_ayah_info", "qj_w_ayah")]:
     if cls in m:
         continue
     widgets += (

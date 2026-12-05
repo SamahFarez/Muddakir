@@ -22,6 +22,16 @@ public class MediaNotif extends BroadcastReceiver {
 
     @SuppressWarnings("deprecation")
     static void show(Context c, String title, String sub, boolean playing, String lPause, String lPlay, String lStop) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("on", true);
+            o.put("title", title);
+            o.put("sub", sub);
+            o.put("playing", playing);
+            Widgets.prefs(c).edit().putString("media_json", o.toString()).apply();
+            Widgets.refreshOne(c, WidgetListen.class);
+        } catch (Exception ignored) {
+        }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= 26) {
@@ -64,6 +74,8 @@ public class MediaNotif extends BroadcastReceiver {
     }
 
     static void clear(Context c) {
+        Widgets.prefs(c).edit().remove("media_json").apply();
+        Widgets.refreshOne(c, WidgetListen.class);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) nm.cancel(ID);
     }
@@ -74,6 +86,17 @@ public class MediaNotif extends BroadcastReceiver {
         String a = i.getStringExtra("a");
         if (a == null) return;
         if ("stop".equals(a)) clear(c);
+        if (SideBubblePlugin.instance == null) {
+            /* the app is closed: the recitation isn't running, so open the app and start it */
+            if ("play".equals(a)) {
+                clear(c);
+                try {
+                    Widgets.open(c, "listenplay", 15).send();
+                } catch (Exception ignored) {
+                }
+            } else clear(c);
+            return;
+        }
         SideBubblePlugin.emitMedia(a);
     }
 }

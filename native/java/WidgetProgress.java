@@ -21,7 +21,7 @@ public class WidgetProgress extends AppWidgetProvider {
             v.setProgressBar(R.id.w_bar, 1000, Math.max(0, Math.min(1000, pct10 * 10)), false);
             v.setImageViewBitmap(R.id.w_streak, Widgets.text(c, d.optString("streakTxt", "0"), 15f, 0xFFFFFFFF, Widgets.BOLD, 60, 1, false));
             v.setImageViewBitmap(R.id.w_today, Widgets.text(c, sameDay ? d.optString("todayTxt", "") : d.optString("todayZero", ""), 12f, 0xE6FFFFFF, Widgets.SEMI, 110, 2, false));
-            v.setImageViewBitmap(R.id.w_start, Widgets.text(c, d.optString("lStart", "ابدأ"), 14f, 0xFFFFFFFF, Widgets.BOLD, 100, 1, true));
+            v.setImageViewBitmap(R.id.w_start, Widgets.text(c, d.optString("lStart", "ابدأ"), 14f, 0xFF1A1033, Widgets.BOLD, 100, 1, true));
             v.setOnClickPendingIntent(R.id.w_prog_root, Widgets.open(c, "home", 4));
             v.setOnClickPendingIntent(R.id.w_start, Widgets.open(c, "listen", 5));
             m.updateAppWidget(id, v);

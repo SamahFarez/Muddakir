@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_ay_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/qj_widget_bg" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/qj_ic_quote" android:alpha="0.85" />
+        <ImageView android:id="@+id/w_ay_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:adjustViewBounds="true" android:scaleType="fitStart" />
+        <ImageView android:id="@+id/w_ay_next" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/qj_widget_chip" android:padding="8dp" android:src="@drawable/qj_ic_next" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+        <ImageView android:id="@+id/w_ay_ar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/w_ay_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/w_ay_src" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+    </LinearLayout>
+</LinearLayout>
