@@ -3329,18 +3329,24 @@ function qIdx(){if(QIDX) return QIDX;QIDX=cjson("https://api.alquran.cloud/v1/me
 function idxPage(ix,s,a){let best=1;for(let i=0;i<ix.length;i++){const [x,y]=ix[i];if(x<s||x===s&&y<=a) best=i+1;else break;}return best;}
 function pageAyahs(ix,n){const out=[];const [s0,a0]=ix[n-1];const nx=ix[n]||[115,1];let s=s0,a=a0;while(s<nx[0]||s===nx[0]&&a<nx[1]){out.push([s,a]);a++;if(a>N[s]){s++;a=1;if(s>114) break;}}return out;}
 /* make the page background see-through, so the page sits directly on the app's own background */
-async function qClearBg(blob,darkSrc){try{const bm=await createImageBitmap(blob);const W=bm.width,H=bm.height;const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(bm,0,0);
-  const im=x.getImageData(0,0,W,H),d=im.data,dark=qDark();const ink=dark?[243,238,251]:[34,24,52];
-  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn;
-    let a=darkSrc?mx:255-mn;if(a<18){d[i+3]=0;continue;}
+async function qClearBg(blob,darkSrc,mid){try{const bm=await createImageBitmap(blob);const W=bm.width,H=bm.height;const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(bm,0,0);
+  const im=x.getImageData(0,0,W,H),d=im.data,dark=qDark();const ink=dark?[243,238,251]:[34,24,52];const soft=mid==="wdm"||mid==="tajdm";
+  for(let i=0;i<d.length;i+=4){const al=d[i+3];if(al<12){d[i+3]=0;continue;}/* pages with a transparent background (classic print): keep it transparent */
+    let r=d[i],g=d[i+1],b=d[i+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn;
+    let a=(darkSrc?mx:255-mn)*al/255;if(a<18){d[i+3]=0;continue;}
     if(sat<46){d[i]=ink[0];d[i+1]=ink[1];d[i+2]=ink[2];}
-    else if(dark&&!darkSrc){const k=255/Math.max(1,mx);d[i]=Math.min(255,r*k);d[i+1]=Math.min(255,g*k);d[i+2]=Math.min(255,b*k);}
+    else{/* coloured ink: calmer decorations (bright green frames of surah names), tajweed colours stay recognisable */
+      const greenish=g>r+20&&g>=b-10,f=soft?(greenish?.45:.8):1,L=.3*r+.59*g+.11*b;
+      r=L+(r-L)*f;g=L+(g-L)*f;b=L+(b-L)*f;
+      if(dark&&!darkSrc){const T=greenish&&soft?175:soft?215:255,k=T/Math.max(1,Math.max(r,g,b));r*=k;g*=k;b*=k;}
+      else if(!dark&&greenish&&soft){r*=.85;g*=.85;b*=.85;}
+      d[i]=Math.min(255,r);d[i+1]=Math.min(255,g);d[i+2]=Math.min(255,b);}
     d[i+3]=Math.min(255,a*1.15);}
   x.putImageData(im,0,0);return await new Promise(res=>c.toBlob(b2=>res(b2||blob),"image/png"));}catch(e){return blob;}}
 const QURL={};
 async function qLoadData(n){const m=qMus();
   if(m==="warsh"){const D=await warshData();WSD.__max=D.max;const rows=D.P[n];if(!rows) throw new Error("page");await warshFont().catch(()=>{});return {n,m,juz:rows[0][5],warsh:rows,first:[rows[0][0],rows[0][1]]};}
-  const b0=await qImgBlob(m,n);const M=IMUS[m];const b=await qClearBg(b0,!!(M.dark&&qDark()));const k=m+"|"+n+"|"+(qDark()?1:0);if(QURL[k]) URL.revokeObjectURL(QURL[k]);const url=URL.createObjectURL(b);QURL[k]=url;
+  const b0=await qImgBlob(m,n);const M=IMUS[m];const b=await qClearBg(b0,!!(M.dark&&qDark()),m);const k=m+"|"+n+"|"+(qDark()?1:0);if(QURL[k]) URL.revokeObjectURL(QURL[k]);const url=URL.createObjectURL(b);QURL[k]=url;
   let first=[QR().s||1,1],juz=1,ays=[];try{const ix=await qIdx();first=ix[n-1];ays=pageAyahs(ix,n);}catch(e){}juz=juzOf(OFF[first[0]]+first[1]-1);
   return {n,m,img:url,juz,first,ays};}
 async function pageOf(s,a){const m=qMus();
@@ -3454,7 +3460,7 @@ function mpHTML(){let h=`<div class="field"><label>I read in</label><div class="
 function mpDone(){return !!(MP.riw&&MP.pick);}
 async function mpThumb(k){const el=document.getElementById("mpt-"+k);if(!el||el.dataset.ok) return;el.dataset.ok=1;
   try{if(k==="warsh"){const D=await warshData();await warshFont().catch(()=>{});const p=D.F["18:1"]||1;el.innerHTML=`<div class="qpage mini" id="mpw" dir="rtl">${warshLines({n:p,warsh:D.P[p]})}</div>`;qFitBox(document.getElementById("mpw"),false);return;}
-    const b0=await qImgBlob(k,293);const M=IMUS[k];const b=await qClearBg(b0,!!(M.dark&&qDark()));const u=URL.createObjectURL(b);el.innerHTML=`<img class="qimg clear" src="${u}" alt="">`;}
+    const b0=await qImgBlob(k,293);const M=IMUS[k];const b=await qClearBg(b0,!!(M.dark&&qDark()),k);const u=URL.createObjectURL(b);el.innerHTML=`<img class="qimg clear" src="${u}" alt="">`;}
   catch(e){el.dataset.ok="";el.innerHTML=`<span class="muted" style="font-size:11px">Needs the internet</span>`;}}
 function mpAfter(){if(!MP.riw) return;mpList().forEach(mpThumb);}
 function mpRefresh(){if(document.getElementById("onb").classList.contains("open")) renderOnb();else if(sheetFn) refreshSheet();setTimeout(mpAfter,30);}
