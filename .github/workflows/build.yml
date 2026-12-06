@@ -50,13 +50,14 @@ jobs:
               }
           }
           EOF
-      - name: versionCode = run number (each build installs over the previous one)
+      - name: versionCode = run number, versionName = version in athar.json
         run: |
           cat >> android/app/build.gradle <<'EOF'
 
           android {
               defaultConfig {
                   versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+                  versionName new groovy.json.JsonSlurper().parse(rootProject.file("../athar.json")).version.toString()
               }
           }
           EOF
