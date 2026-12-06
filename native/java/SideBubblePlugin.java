@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.RecognitionListener;
@@ -89,6 +91,48 @@ public class SideBubblePlugin extends Plugin {
     private String srLang = "ar-SA";
     private final Handler srH = new Handler(Looper.getMainLooper());
 
+    /* Android plays a beep each time recognition starts or stops: keep those streams quiet while reciting */
+    private boolean srMuted = false;
+
+    private void srMute(boolean on) {
+        try {
+            AudioManager am = (AudioManager) getContext().getSystemService(android.content.Context.AUDIO_SERVICE);
+            if (am == null || Build.VERSION.SDK_INT < 23) return;
+            if (on == srMuted) return;
+            int dir = on ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE;
+            int[] st = {AudioManager.STREAM_MUSIC, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM};
+            for (int x : st) {
+                try { am.adjustStreamVolume(x, dir, 0); } catch (Exception ignored) {}
+            }
+            srMuted = on;
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        if (srOn) {
+            srOn = false;
+            try { if (sr != null) { sr.cancel(); sr.destroy(); } } catch (Exception ignored) {}
+            sr = null;
+        }
+        srMute(false);
+    }
+
+    /** A soft tone for a mistake or the end, on the alarm stream (the others are muted while reciting). */
+    @PluginMethod
+    public void speechTone(PluginCall call) {
+        String k = call.getString("kind", "bad");
+        try {
+            ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_ALARM, 28);
+            tg.startTone("done".equals(k) ? ToneGenerator.TONE_PROP_ACK : ToneGenerator.TONE_PROP_BEEP, "done".equals(k) ? 300 : 140);
+            srH.postDelayed(tg::release, 600);
+        } catch (Exception ignored) {
+        }
+        call.resolve();
+    }
+
     private void srEmit(String text, boolean fin, String err) {
         JSObject o = new JSObject();
         o.put("text", text == null ? "" : text);
@@ -120,12 +164,13 @@ public class SideBubblePlugin extends Plugin {
                     }
                     public void onResults(Bundle b) {
                         srEmit(srFirst(b), true, null);
-                        srH.postDelayed(() -> srBegin(), 120);
+                        srH.postDelayed(() -> srBegin(), 40);
                     }
                     public void onError(int e) {
                         if (!srOn) return;
                         if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
                             srOn = false;
+                            srMute(false);
                             srEmit("", true, "permission");
                             return;
                         }
@@ -145,8 +190,8 @@ public class SideBubblePlugin extends Plugin {
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L);
             sr.startListening(i);
         } catch (Exception ex) {
             srEmit("", true, "unavailable");
@@ -172,6 +217,7 @@ public class SideBubblePlugin extends Plugin {
         String lang = call.getString("lang", "ar-SA");
         srLang = lang == null ? "ar-SA" : lang;
         srOn = true;
+        srMute(true);
         getActivity().runOnUiThread(this::srBegin);
         r.put("ok", true);
         call.resolve(r);
@@ -180,6 +226,7 @@ public class SideBubblePlugin extends Plugin {
     @PluginMethod
     public void speechStop(PluginCall call) {
         srOn = false;
+        srH.postDelayed(() -> srMute(false), 400);
         getActivity().runOnUiThread(() -> {
             srH.removeCallbacksAndMessages(null);
             try {
