@@ -33,8 +33,8 @@ public class WidgetListen extends AppWidgetProvider {
         String sub = active ? me.optString("sub", "") : l.optString("idleSub", "");
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.qj_widget_listen);
-            v.setImageViewBitmap(R.id.w_lis_title, Widgets.text(c, title, 14.5f, 0xFFFFFFFF, Widgets.BOLD, 200, 1, false));
-            v.setImageViewBitmap(R.id.w_lis_sub, Widgets.text(c, sub, 11.5f, 0xB3FFFFFF, Widgets.SEMI, 200, 1, false));
+            v.setTextViewText(R.id.w_lis_title, title);
+            v.setTextViewText(R.id.w_lis_sub, sub);
             v.setImageViewResource(R.id.w_lis_play, playing ? R.drawable.qj_ic_pause : R.drawable.qj_ic_play);
             v.setOnClickPendingIntent(R.id.w_lis_play, active ? MediaNotif.action(c, playing ? "pause" : "play", playing ? 11 : 12) : Widgets.open(c, "listenplay", 12));
             v.setViewVisibility(R.id.w_lis_stop, active ? View.VISIBLE : View.GONE);

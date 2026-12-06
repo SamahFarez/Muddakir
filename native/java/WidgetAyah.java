@@ -56,16 +56,18 @@ public class WidgetAyah extends AppWidgetProvider {
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.qj_widget_ayah);
             JSONObject a = d.optJSONObject("ayah");
-            v.setImageViewBitmap(R.id.w_ay_label, Widgets.text(c, a != null ? a.optString("label", "تذكير اليوم") : "تذكير اليوم", 11.5f, 0xFFF4A9C6, Widgets.BOLD, 200, 1, false));
+            v.setTextViewText(R.id.w_ay_label, a != null ? a.optString("label", "تذكير اليوم") : "تذكير اليوم");
             if (!ar.isEmpty()) {
                 v.setViewVisibility(R.id.w_ay_ar, View.VISIBLE);
-                v.setImageViewBitmap(R.id.w_ay_ar, Widgets.text(c, ar, 19f, 0xFFFFE3EF, Widgets.ARABIC, 290, 3, true));
+                v.setTextViewText(R.id.w_ay_ar, ar);
             } else v.setViewVisibility(R.id.w_ay_ar, View.GONE);
             if (!t.isEmpty()) {
                 v.setViewVisibility(R.id.w_ay_t, View.VISIBLE);
-                v.setImageViewBitmap(R.id.w_ay_t, Widgets.text(c, t, ar.isEmpty() ? 14f : 12.5f, 0xE6FFFFFF, Widgets.SEMI, 290, ar.isEmpty() ? 5 : 3, true));
+                v.setTextViewText(R.id.w_ay_t, t);
+                v.setTextViewTextSize(R.id.w_ay_t, android.util.TypedValue.COMPLEX_UNIT_SP, ar.isEmpty() ? 14f : 12.5f);
+                v.setInt(R.id.w_ay_t, "setMaxLines", ar.isEmpty() ? 5 : 3);
             } else v.setViewVisibility(R.id.w_ay_t, View.GONE);
-            v.setImageViewBitmap(R.id.w_ay_src, Widgets.text(c, src, 10.5f, 0x99FFFFFF, Widgets.SEMI, 290, 1, true));
+            v.setTextViewText(R.id.w_ay_src, src);
             v.setOnClickPendingIntent(R.id.w_ay_next, pn);
             v.setOnClickPendingIntent(R.id.w_ay_root, Widgets.open(c, "home", 14));
             m.updateAppWidget(id, v);

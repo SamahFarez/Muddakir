@@ -22,6 +22,9 @@ perms = (
 )
 if "SYSTEM_ALERT_WINDOW" not in m:
     m = m.replace("<application", perms + "\n    <application", 1)
+if "RECORD_AUDIO" not in m:
+    m = m.replace("<application", '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+                  '    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n\n    <application', 1)
 recv = (
     '        <receiver android:name=".BubbleReceiver" android:exported="true">\n'
     '            <intent-filter>\n'

@@ -20,9 +20,9 @@ public class WidgetAdhkar extends AppWidgetProvider {
         if (!sameDay || sub.isEmpty()) sub = d.optString("lTap", "اضغط للقراءة");
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.qj_widget_adhkar);
-            v.setImageViewBitmap(R.id.w_adk_title, Widgets.text(c, ar, 21f, 0xFFFFE3EF, Widgets.ARABIC, 230, 1, false));
-            v.setImageViewBitmap(R.id.w_adk_sub, Widgets.text(c, sub, 12f, 0xFFF4A9C6, Widgets.BOLD, 230, 1, false));
-            v.setImageViewBitmap(R.id.w_adk_label, Widgets.text(c, o != null ? o.optString("label", "") : "", 12f, 0xB3FFFFFF, Widgets.SEMI, 230, 1, false));
+            v.setTextViewText(R.id.w_adk_title, ar);
+            v.setTextViewText(R.id.w_adk_sub, sub);
+            v.setTextViewText(R.id.w_adk_label, o != null ? o.optString("label", "") : "");
             v.setImageViewResource(R.id.w_adk_icon, s.equals("morning") ? R.drawable.qj_ic_sun : s.equals("evening") ? R.drawable.qj_ic_sunset : R.drawable.qj_ic_moon);
             v.setOnClickPendingIntent(R.id.w_adk_root, Widgets.open(c, "adhkar:" + s, 3));
             m.updateAppWidget(id, v);

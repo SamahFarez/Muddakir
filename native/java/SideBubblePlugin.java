@@ -1,6 +1,21 @@
 package com.hifzjourney.app;
 
 import android.content.Intent;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import java.util.ArrayList;
+import android.view.Window;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -65,6 +80,137 @@ public class SideBubblePlugin extends Plugin {
         String pool = call.getString("pool", "[]");
         Scheduler.prefs(getContext()).edit().putString("dhikr", json).putString("dhikr_pool", pool).apply();
         Scheduler.scheduleDhikr(getContext());
+        call.resolve();
+    }
+
+    /* ---------- recite from memory: Android speech recognition (Arabic), restarted after each phrase ---------- */
+    private SpeechRecognizer sr;
+    private boolean srOn = false;
+    private String srLang = "ar-SA";
+    private final Handler srH = new Handler(Looper.getMainLooper());
+
+    private void srEmit(String text, boolean fin, String err) {
+        JSObject o = new JSObject();
+        o.put("text", text == null ? "" : text);
+        o.put("final", fin);
+        if (err != null) o.put("error", err);
+        notifyListeners("speech", o);
+    }
+
+    private static String srFirst(Bundle b) {
+        if (b == null) return "";
+        ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        return (r != null && !r.isEmpty() && r.get(0) != null) ? r.get(0) : "";
+    }
+
+    private void srBegin() {
+        if (!srOn) return;
+        try {
+            if (sr == null) {
+                sr = SpeechRecognizer.createSpeechRecognizer(getContext());
+                sr.setRecognitionListener(new RecognitionListener() {
+                    public void onReadyForSpeech(Bundle p) {}
+                    public void onBeginningOfSpeech() {}
+                    public void onRmsChanged(float v) {}
+                    public void onBufferReceived(byte[] b) {}
+                    public void onEndOfSpeech() {}
+                    public void onEvent(int t, Bundle p) {}
+                    public void onPartialResults(Bundle b) {
+                        srEmit(srFirst(b), false, null);
+                    }
+                    public void onResults(Bundle b) {
+                        srEmit(srFirst(b), true, null);
+                        srH.postDelayed(() -> srBegin(), 120);
+                    }
+                    public void onError(int e) {
+                        if (!srOn) return;
+                        if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                            srOn = false;
+                            srEmit("", true, "permission");
+                            return;
+                        }
+                        srH.postDelayed(() -> {
+                            if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT) {
+                                try { if (sr != null) { sr.destroy(); } } catch (Exception ignored) {}
+                                sr = null;
+                            }
+                            srBegin();
+                        }, e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 600 : 200);
+                    }
+                });
+            }
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, srLang);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+            sr.startListening(i);
+        } catch (Exception ex) {
+            srEmit("", true, "unavailable");
+        }
+    }
+
+    @PluginMethod
+    public void speechStart(PluginCall call) {
+        JSObject r = new JSObject();
+        if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.RECORD_AUDIO}, 7711);
+            r.put("ok", false);
+            r.put("reason", "permission");
+            call.resolve(r);
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
+            r.put("ok", false);
+            r.put("reason", "unavailable");
+            call.resolve(r);
+            return;
+        }
+        String lang = call.getString("lang", "ar-SA");
+        srLang = lang == null ? "ar-SA" : lang;
+        srOn = true;
+        getActivity().runOnUiThread(this::srBegin);
+        r.put("ok", true);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void speechStop(PluginCall call) {
+        srOn = false;
+        getActivity().runOnUiThread(() -> {
+            srH.removeCallbacksAndMessages(null);
+            try {
+                if (sr != null) {
+                    sr.cancel();
+                    sr.destroy();
+                }
+            } catch (Exception ignored) {
+            }
+            sr = null;
+        });
+        call.resolve();
+    }
+
+    /** Full-screen reading: hide the status bar (time, battery) and the navigation bar. A swipe from the edge shows them for a moment. */
+    @PluginMethod
+    public void immersive(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            try {
+                Window w = getActivity().getWindow();
+                WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+                if (on) {
+                    c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    c.hide(WindowInsetsCompat.Type.systemBars());
+                } else {
+                    c.show(WindowInsetsCompat.Type.systemBars());
+                }
+            } catch (Exception ignored) {
+            }
+        });
         call.resolve();
     }
 

@@ -62,8 +62,8 @@ public class WidgetTasbih extends AppWidgetProvider {
         PendingIntent pr = PendingIntent.getBroadcast(c, 7102, rst, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.qj_widget_tasbih);
-            v.setImageViewBitmap(R.id.w_tas_text, Widgets.text(c, title, 23f, 0xFFFFE3EF, Widgets.ARABIC, 220, 1, true));
-            v.setImageViewBitmap(R.id.w_tas_count, Widgets.text(c, count, 14f, 0xFFF4A9C6, Widgets.BOLD, 120, 1, true));
+            v.setTextViewText(R.id.w_tas_text, title);
+            v.setTextViewText(R.id.w_tas_count, count);
             v.setProgressBar(R.id.w_tas_bar, 100, Math.min(100, (step >= 3 ? 100 : (step * 33 + n))), false);
             v.setOnClickPendingIntent(R.id.w_tas_root, pt);
             v.setOnClickPendingIntent(R.id.w_tas_reset, pr);

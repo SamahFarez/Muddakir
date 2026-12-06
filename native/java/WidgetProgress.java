@@ -16,12 +16,12 @@ public class WidgetProgress extends AppWidgetProvider {
         String pct = (pct10 / 10) + (pct10 % 10 != 0 && pct10 < 100 ? "." + (pct10 % 10) : "") + "%";
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.qj_widget_progress);
-            v.setImageViewBitmap(R.id.w_pct, Widgets.text(c, pct, 34f, 0xFFFFFFFF, Widgets.DISPLAY, 150, 1, false));
-            v.setImageViewBitmap(R.id.w_pct_label, Widgets.text(c, d.optString("lPct", "من القرآن محفوظ"), 12f, 0xCCFFFFFF, Widgets.SEMI, 170, 1, false));
+            v.setTextViewText(R.id.w_pct, pct);
+            v.setTextViewText(R.id.w_pct_label, d.optString("lPct", "من القرآن محفوظ"));
             v.setProgressBar(R.id.w_bar, 1000, Math.max(0, Math.min(1000, pct10 * 10)), false);
-            v.setImageViewBitmap(R.id.w_streak, Widgets.text(c, d.optString("streakTxt", "0"), 15f, 0xFFFFFFFF, Widgets.BOLD, 60, 1, false));
-            v.setImageViewBitmap(R.id.w_today, Widgets.text(c, sameDay ? d.optString("todayTxt", "") : d.optString("todayZero", ""), 12f, 0xE6FFFFFF, Widgets.SEMI, 110, 2, false));
-            v.setImageViewBitmap(R.id.w_start, Widgets.text(c, d.optString("lStart", "ابدأ"), 14f, 0xFF1A1033, Widgets.BOLD, 100, 1, true));
+            v.setTextViewText(R.id.w_streak, d.optString("streakTxt", "0"));
+            v.setTextViewText(R.id.w_today, sameDay ? d.optString("todayTxt", "") : d.optString("todayZero", ""));
+            v.setTextViewText(R.id.w_start, d.optString("lStart", "ابدأ"));
             v.setOnClickPendingIntent(R.id.w_prog_root, Widgets.open(c, "home", 4));
             v.setOnClickPendingIntent(R.id.w_start, Widgets.open(c, "listen", 5));
             m.updateAppWidget(id, v);
