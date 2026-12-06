@@ -23,6 +23,7 @@ public class WidgetListen extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        Widgets.Th th = Widgets.theme(c);
         JSONObject d = Widgets.data(c);
         JSONObject l = d.optJSONObject("listen");
         if (l == null) l = new JSONObject();
@@ -40,6 +41,7 @@ public class WidgetListen extends AppWidgetProvider {
             v.setViewVisibility(R.id.w_lis_stop, active ? View.VISIBLE : View.GONE);
             v.setOnClickPendingIntent(R.id.w_lis_stop, MediaNotif.action(c, "stop", 13));
             v.setOnClickPendingIntent(R.id.w_lis_root, Widgets.open(c, "listen", 13));
+            Widgets.paint(c, v, th, R.id.w_lis_root, new int[]{R.id.w_lis_play}, null, new int[]{R.id.w_lis_stop}, new int[]{R.id.w_lis_title}, new int[]{R.id.w_lis_sub}, null, null, new int[]{R.id.w_lis_stop}, null);
             m.updateAppWidget(id, v);
         }
     }

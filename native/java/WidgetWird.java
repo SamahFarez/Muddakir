@@ -15,6 +15,7 @@ import org.json.JSONObject;
 public class WidgetWird extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        Widgets.Th th = Widgets.theme(c);
         JSONObject d = Widgets.data(c);
         JSONObject w = d.optJSONObject("wird");
         if (w == null) w = new JSONObject();
@@ -31,6 +32,7 @@ public class WidgetWird extends AppWidgetProvider {
             v.setTextViewText(R.id.w_wird_btn, btn);
             v.setOnClickPendingIntent(R.id.w_wird_root, Widgets.open(c, "wird", 10));
             v.setOnClickPendingIntent(R.id.w_wird_btn, Widgets.open(c, "wird", 11));
+            Widgets.paint(c, v, th, R.id.w_wird_root, new int[]{R.id.w_wird_ic}, new int[]{R.id.w_wird_btn}, null, new int[]{R.id.w_wird_title}, new int[]{R.id.w_wird_today}, new int[]{R.id.w_wird_line}, new int[]{R.id.w_wird_bar}, null, null);
             m.updateAppWidget(id, v);
         }
     }

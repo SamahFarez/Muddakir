@@ -52,6 +52,7 @@ public class WidgetTasbih extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        Widgets.Th th = Widgets.theme(c);
         int[] s = state(c);
         int step = s[0], n = s[1];
         String title = step < 3 ? AR[step] : "مَا شَاءَ اللَّهُ";
@@ -67,6 +68,7 @@ public class WidgetTasbih extends AppWidgetProvider {
             v.setProgressBar(R.id.w_tas_bar, 100, Math.min(100, (step >= 3 ? 100 : (step * 33 + n))), false);
             v.setOnClickPendingIntent(R.id.w_tas_root, pt);
             v.setOnClickPendingIntent(R.id.w_tas_reset, pr);
+            Widgets.paint(c, v, th, R.id.w_tas_root, null, null, null, new int[]{R.id.w_tas_text}, null, new int[]{R.id.w_tas_count}, new int[]{R.id.w_tas_bar}, new int[]{R.id.w_tas_reset}, null);
             m.updateAppWidget(id, v);
         }
     }

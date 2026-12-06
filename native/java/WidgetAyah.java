@@ -38,6 +38,7 @@ public class WidgetAyah extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        Widgets.Th th = Widgets.theme(c);
         JSONObject d = Widgets.data(c);
         JSONArray qs = d.optJSONArray("quotes");
         JSONObject q = null;
@@ -70,6 +71,7 @@ public class WidgetAyah extends AppWidgetProvider {
             v.setTextViewText(R.id.w_ay_src, src);
             v.setOnClickPendingIntent(R.id.w_ay_next, pn);
             v.setOnClickPendingIntent(R.id.w_ay_root, Widgets.open(c, "home", 14));
+            Widgets.paint(c, v, th, R.id.w_ay_root, null, null, new int[]{R.id.w_ay_next}, new int[]{R.id.w_ay_ar, R.id.w_ay_t}, new int[]{R.id.w_ay_src}, new int[]{R.id.w_ay_label}, null, new int[]{R.id.w_ay_next}, new int[]{R.id.w_ay_q});
             m.updateAppWidget(id, v);
         }
     }

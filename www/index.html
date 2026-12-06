@@ -945,6 +945,14 @@ svg [data-act]{outline:none}
 .bmok{font-size:12.5px;font-weight:700;color:var(--accent)}
 
 .bminput{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);font:inherit;font-size:14px;padding:10px 12px;outline:none}.bminput:focus{border-color:var(--accent)}
+
+.setdet{padding:14px 16px}.setdet summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}.setdet summary::-webkit-details-marker{display:none}
+.setsum{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:end}
+.setchev{width:18px;height:18px;color:var(--muted);transition:transform .2s;flex:none}.setdet[open] .setchev{transform:rotate(180deg)}
+.sessRc{display:none;padding:0}.sessRc.on{display:block}
+.rcin.rcinl{padding:12px 14px;min-height:0;gap:10px}
+.rcinl .rctext{max-height:42vh;overflow-y:auto;font-size:20px!important;padding:10px 12px}
+.rcinl .rcmic{width:56px;height:56px}
 </style>
 </head>
 <body>
@@ -1331,8 +1339,13 @@ const pre=new Audio();pre.preload="auto";
 let P={s:0,from:0,to:0,a:0,rep:1,loop:1,playing:false,phase:"",err:""},gapT=null;
 const p3=n=>String(n).padStart(3,"0");
 const urlFor=(s,a)=>AUDIO_BASE+L().rec+"/"+p3(s)+p3(a)+".mp3";
-function playSeg(s,from,to){clearTimeout(gapT);P={s,from,to,a:from,rep:1,loop:1,playing:true,phase:"",err:""};startLoop();}
-function startLoop(){P.a=P.from;P.rep=1;if(P.from===1&&P.s!==1&&P.s!==9){P.phase="bism";load(1,1);}else{P.phase="ayah";load(P.s,P.a);}}
+/* ---------- Warsh audio is numbered the Warsh way (e.g. المص كتاب أنزل إليك is one ayah), the text the Hafs way: map between them ---------- */
+async function ensureWMap(s){if(WMAP[s]) return WMAP[s];WMAP[s]=undefined;const c=lsGet("qj-wm-"+s);if(c&&c.length===N[s]){WMAP[s]=c;return c;}
+  const [D,H]=await Promise.all([warshData(),warshSurah(s)]);WSD.__D=D;WSD.__done=true;QTX["warshh"+s]=H;const m=wMap(s);if(m){try{lsSet("qj-wm-"+s,m);}catch(e){}}return m;}
+function wRange(s,a){const m=WMAP[s];if(!m) return [a,a];const w1=m[a-1]||a;let w2=a<N[s]?(m[a]||w1+1)-1:m[N[s]-1];if(w2<w1) w2=w1;return [w1,w2];}
+function wSkip(s,a){const m=WMAP[s];return !!(m&&a>1&&m[a-1]===m[a-2]);}
+function playSeg(s,from,to){clearTimeout(gapT);P={s,from,to,a:from,rep:1,loop:1,playing:true,phase:"",err:""};if(L().riw==="warsh"&&WMAP[s]===undefined){WMAP[s]=0;updatePlayer();ensureWMap(s).then(m=>{WMAP[s]=m||0;}).catch(()=>{}).finally(()=>{if(P.s===s&&P.playing) startLoop();});return;}startLoop();}
+function startLoop(){P.a=P.from;P.rep=1;P.wq=null;if(P.from===1&&P.s!==1&&P.s!==9&&(L().riw!=="warsh"||isMQ(L().rec))){P.phase="bism";load(1,1);}else{P.phase="ayah";load(P.s,P.a);}}
 /* ---------- reciters from mp3quran.net: one file per surah + the time of each ayah, played ayah by ayah ---------- */
 const isMQ=r=>typeof r==="string"&&r.indexOf("mq:")===0;
 const MQT={};
@@ -1342,7 +1355,7 @@ async function mqTimes(r,s){const {id}=mqParts(r),k=id+"/"+s;if(MQT[k]) return M
   if(!j){const res=await fetch(u);if(!res.ok) throw new Error("timing");j=await res.clone().json();try{const c=await caches.open("muddakir-quran");await c.put(u,res);}catch(e){}}
   const A=(Array.isArray(j)?j:[]).filter(x=>x.ayah>0).sort((x,y)=>x.ayah-y.ayah);
   return MQT[k]={L:A.map(x=>[x.start_time/1000,x.end_time/1000]),first:A.length?A[0].start_time/1000:0};}
-function mqSegFor(T,s,a,riw){const n=T.L.length;if(!n) return null;if(a===0) return T.first>0.3?[0,T.first]:null;let i;
+function mqSegFor(T,s,a,riw){const n=T.L.length;if(!n) return null;if(a===0) return T.first>0.3?[0,T.first]:null;let i;if(riw==="warsh"&&WMAP[s]){const [w1,w2]=wRange(s,a);if(w2<=n) return [T.L[w1-1][0],T.L[w2-1][1]];}
   if(n===N[s]) i=a-1;else if(riw==="warsh"&&typeof wMap==="function"&&wMap(s)) i=Math.min(n,wMap(s)[a-1]||a)-1;else i=Math.min(n-1,Math.round((a-1)*n/N[s]));
   return T.L[Math.max(0,Math.min(n-1,i))];}
 /* plays [start,end] of the surah file on an <audio>, then calls done() */
@@ -1358,14 +1371,14 @@ function load(s,a){
   P.err="";
   if(isMQ(L().rec)){const bism=P.phase==="bism";audio.defaultPlaybackRate=audio.playbackRate=L().speed;P.playing=true;
     mqPlay(audio,L().rec,bism?P.s:s,bism?0:a,L().riw,onEnded,()=>{P.playing=false;P.err="Couldn't load the recitation. Check your internet connection and try again.";updatePlayer();});}
-  else{mqStop(audio);audio.__src=null;audio.src=urlFor(s,a);audio.defaultPlaybackRate=audio.playbackRate=L().speed;
+  else{mqStop(audio);audio.__src=null;let wa=a;if(L().riw==="warsh"&&P.phase!=="bism"){const r=wRange(s,a);P.wq=[];for(let w=r[0];w<=r[1];w++) P.wq.push(w);P.wi=0;wa=r[0];}else P.wq=null;audio.src=urlFor(s,wa);audio.defaultPlaybackRate=audio.playbackRate=L().speed;
   const pr=audio.play();if(pr&&pr.catch) pr.catch(()=>{});P.playing=true;
   const nxt=P.phase==="bism"?[P.s,P.a]:(P.a<P.to?[P.s,P.a+1]:null);if(nxt){try{pre.src=urlFor(nxt[0],nxt[1]);}catch(e){}}}
   mediaMeta();updatePlayer();
   if(L().mushaf!==false&&P.phase!=="bism") showMushafFor(s,a);
   if(P.phase!=="bism"){uFollow(s,a);}
 }
-audio.addEventListener("ended",()=>{if(audio.__seg){mqStop(audio);}onEnded();});
+audio.addEventListener("ended",()=>{if(audio.__seg){mqStop(audio);}if(P.wq&&P.wi<P.wq.length-1&&P.phase==="ayah"){P.wi++;audio.src=urlFor(P.s,P.wq[P.wi]);const pr=audio.play();if(pr&&pr.catch) pr.catch(()=>{});return;}onEnded();});
 function onEnded(){
   if(P.phase==="bism"){P.phase="ayah";load(P.s,P.a);return;}
   const g=L().turn==="part"?0:L().gap==="len"?((isMQ(L().rec)&&audio.__lastLen)||audio.duration||3)/(L().speed||1):+L().gap;
@@ -1377,7 +1390,7 @@ function step(){
   if(P.one){load(P.s,P.a);return;}
   if(P.rep<L().rep){P.rep++;load(P.s,P.a);return;}
   P.rep=1;
-  if(P.a<P.to){P.a++;load(P.s,P.a);return;}
+  if(P.a<P.to){P.a++;if(L().riw==="warsh"){while(P.a<P.to&&wSkip(P.s,P.a)) P.a++;}if(!(L().riw==="warsh"&&wSkip(P.s,P.a))){load(P.s,P.a);return;}}
   if(L().turn==="part"){P.playing=false;P.phase="turn";try{audio.pause();}catch(e){}updatePlayer();return;}
   if(!L().loop||P.loop<L().loop){P.loop++;startLoop();return;}
   P.playing=false;P.phase="";updatePlayer();toast("Finished "+L().loop+" loops of "+EN[P.s]);
@@ -1416,8 +1429,10 @@ function updatePlayer(){setTimeout(pbNotify,0);setTimeout(()=>{if(typeof sessPl=
   m.classList.toggle("show",show);document.body.classList.toggle("has-mini",show);
   if(P.s) m.innerHTML=`<button class="tx" data-nav="listen"><b>${EN[P.s]} ${P.from}–${P.to}</b><span class="muted">${P.phase==="gap"?"Your turn":"Ayah "+P.a} · <span class="notr">${esc(recName())}</span></span></button><button class="pl-btn" data-act="ptoggle" aria-label="${P.playing?"Pause":"Play"}">${P.playing?IC_PAUSE:IC_PLAY}</button><button class="pl-x" data-act="minix" aria-label="${P.playing?"Hide":"Close"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`;
 }
+document.addEventListener("toggle",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("setdet")){L().setOpen=e.target.open;saveL();}},true);
 function renderListen(){
   const l=L(),recs=RECITERS[l.riw]||RECITERS.hafs;
+  if(QR().riw&&l.riw!==QR().riw){l.riw=QR().riw;l.rec=favRec(l.riw);}
   if(!recs.some(r=>r[0]===l.rec)) l.rec=recs[0][0];
   const mode=state.startMode==="timer"?"timer":"listen";
   const modeSeg=`<div class="seg full modeseg"><button class="${mode==="listen"?"on":""}" data-act="smode" data-v="listen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5"/></svg> Memorize</button><button class="${mode==="timer"?"on":""}" data-act="smode" data-v="timer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg> Revise</button></div>`;
@@ -1463,16 +1478,14 @@ function renderListen(){
     <div class="opt"><span>Split into</span><div class="seg full"><button class="${l.split==="rub"?"on":""}" data-act="lsplit" data-v="rub">Quarters ۞</button><button class="${l.split==="four"?"on":""}" data-act="lsplit" data-v="four">4 equal parts</button></div></div>
     <div class="stack" style="gap:8px">${rows}</div>
   </div>
-  <div class="card stack" style="gap:12px">
-    <div class="stephd"><b>2</b> Settings</div>
-    <div class="opt"><span>Riwaya</span><div class="seg full"><button class="${l.riw==="hafs"?"on":""}" data-act="lriw" data-v="hafs">Hafs</button><button class="${l.riw==="warsh"?"on":""}" data-act="lriw" data-v="warsh">Warsh</button></div></div>
+  <details class="card setdet"${l.setOpen?" open":""}><summary><span class="stephd" style="margin:0"><b>2</b> Settings</span><span class="setsum notr">${esc(recName())} · ${l.rep}× · ${l.turn==="part"?(LANG==="ar"?"الجزء كاملًا":LANG==="fr"?"partie entière":"whole part"):(LANG==="ar"?"بعد كل آية":LANG==="fr"?"après chaque verset":"after each ayah")} · ${l.speed||1}×</span><svg class="setchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="stack" style="gap:12px;margin-top:12px">
     <div class="opt"><label for="lrec">Reciter</label><select id="lrec" class="lsel">${recs.map(r=>`<option class="notr" value="${r[0]}"${r[0]===l.rec?" selected":""}>${recLabel(r)}</option>`).join("")}</select></div>
     <div class="opt"><span>Repeat each ayah</span>${segBtns("rep",[[1,"1×"],[2,"2×"],[3,"3×"],[5,"5×"]])}</div>
     <div class="opt"><span>Repeat the part</span>${segBtns("loop",[[0,"∞"],[3,"3×"],[5,"5×"],[10,"10×"]])}</div>
     <div class="opt"><span>Your turn</span><div class="seg full"><button class="${l.turn!=="part"?"on":""}" data-act="lturn" data-v="ayah">After each ayah</button><button class="${l.turn==="part"?"on":""}" data-act="lturn" data-v="part">After the whole part</button></div><div class="muted" style="font-size:12px">${l.turn==="part"?"The reciter reads the whole part, then it is your turn to recite it all. Then test yourself.":"The reciter waits after each ayah so you repeat it."}</div></div>
     <div class="opt"><span>Mushaf</span>${mmSeg()}<button class="linkbtn" data-act="pronounce" style="align-self:flex-start">How to pronounce</button></div>
     <div class="opt"><span>Speed</span>${segBtns("speed",[[0.75,"0.75"],[1,"1×"],[1.25,"1.25"]])}</div>
-  </div>
+  </div></details>
   <div class="niyline"><span class="ar">إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ</span><span class="muted">Renew your intention: for Allah alone</span></div>
   <button class="btn gold bigstart" data-act="lgo">${IC_PLAY} Start</button>
   <p class="muted" style="margin:0;text-align:center;font-size:12.5px"><span class="enname">${EN[l.s]} </span>Ayahs ${l.pf}–${l.pt}</p>
@@ -1726,10 +1739,12 @@ async function rcMic(on){RC.listening=false;const sb=SB();
   RCW=r;try{r.start();RC.listening=true;}catch(e){}rcRender();}
 function rcClose(){RC.on=false;rcMic(false);if(SES&&SES.tool==="recite"){SES.tool="";setTimeout(renderSession,0);}const o=document.getElementById("rcv");if(o) o.classList.remove("open");}
 function rcRender(){let o=document.getElementById("rcv");if(!o){o=document.createElement("div");o.id="rcv";document.body.appendChild(o);}
-  if(!RC.on){o.classList.remove("open");return;}o.classList.add("open");
+  const inl=SES&&SES.stage==="run"&&document.getElementById("sessRc");
+  if(!RC.on){o.classList.remove("open");if(inl){inl.innerHTML="";inl.classList.remove("on");}return;}
+  if(inl){o.classList.remove("open");o.innerHTML="";o=inl;o.classList.add("on");}else o.classList.add("open");
   const done=RC.list.filter(x=>x.ok).length,tot=RC.list.filter(x=>!x.end).length,I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const body=RC.list.map((x,j)=>x.end?`<span class="rcend num">﴿${x.end}﴾</span>`:x.ok?`<span class="rcw ok${x.hint?" hint":""}">${esc(x.w)}</span>`:j===RC.i?`<span class="rcw cur${RC.wrong===j?" bad":""}">${RC.hide?"<i></i>":esc(x.w)}</span>`:RC.hide?`<span class="rcw hid"><i style="width:${Math.max(18,Math.min(80,x.n.length*9))}px"></i></span>`:`<span class="rcw dim">${esc(x.w)}</span>`).join(" ");
-  o.innerHTML=`<div class="rcin"><div class="row between" style="align-items:center"><div><div class="eyebrow">Recite from memory</div><div style="font-weight:700">${sName(RC.s)} <span class="muted num" style="font-weight:400">${RC.from}–${RC.to}</span></div></div><button class="iconbtn" data-act="rcclose" aria-label="Close">${I('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+  o.innerHTML=`<div class="rcin${inl?" rcinl":""}"><div class="row between" style="align-items:center"><div><div class="eyebrow">Recite from memory</div><div style="font-weight:700">${sName(RC.s)} <span class="muted num" style="font-weight:400">${RC.from}–${RC.to}</span></div></div><button class="iconbtn" data-act="rcclose" aria-label="Close">${I('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
    <div class="rcstats"><span><b class="num">${done}</b>/<span class="num">${tot}</span> words</span><span class="${RC.mist?"bad":""}"><b class="num">${RC.mist}</b> ${RC.mist===1?"mistake":"mistakes"}</span><span><b class="num">${RC.help}</b> hints</span></div>
    <div class="tqbar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
    <div class="rctext ar" dir="rtl">${body}</div>
@@ -1762,9 +1777,10 @@ function renderSession(){
       <button class="btn sm${SES.pauseAt?" primary":""}" data-act="spause" style="margin-top:6px">${SES.pauseAt?"Resume":"Pause"}</button></div></div>
     <div class="seg full sesmode"><button class="${SES.tool==="listen"?"on":""}" data-act="stool" data-v="listen">${IC('<path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5"/>')} Listen</button><button class="${SES.tool==="recite"?"on":""}" data-act="stool" data-v="recite">${IC('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/>')} Recite from memory</button></div>
     <div id="sessPl" class="card sessPl"></div>
-    ${SES.tool!=="listen"&&!P.s?`<div class="muted" style="text-align:center;font-size:13px;padding:6px 10px">Recite from your mushaf, or choose Listen or Recite from memory above.</div>`:""}
+    <div id="sessRc" class="card sessRc"></div>
+    ${SES.tool!=="listen"&&SES.tool!=="recite"&&!P.s?`<div class="muted" style="text-align:center;font-size:13px;padding:6px 10px">Recite from your mushaf, or choose Listen or Recite from memory above.</div>`:""}
     <div class="row" style="gap:8px;margin-top:auto"><button class="btn ghost" data-act="sdiscard" style="flex:0 0 auto">Discard</button><button class="btn primary" data-act="sfinish" style="flex:1">Finish</button></div></div>`;
-    tickSession();setTimeout(sessPl,0);return;}
+    tickSession();setTimeout(sessPl,0);if(RC.on) setTimeout(rcRender,0);return;}
   const allMem=(()=>{for(let a=SES.from;a<=SES.to;a++) if(!bits[OFF[SES.s]+a-1]) return false;return true;})();
   el.innerHTML=`<div class="sess-in">${head}
    <div class="card" style="text-align:center"><div class="eyebrow">You studied</div><div class="big num" style="font-size:52px">${Math.max(1,Math.round(elapsed()/60000))}<small> min</small></div></div>
@@ -2780,7 +2796,7 @@ function themePicker(){const T={"rose": ["#fbf0f4", "#060b20", "#f4a9c6", "Rose"
   return `<div class="field"><label>Theme</label><div class="themes">${Object.entries(T).map(([k,[l,d,a,n]])=>`<button class="thm${th===k?" on":""}" data-act="themepick" data-k="${k}"><i style="--l:${l};--d:${d};--a:${a}"><b></b></i>${n}</button>`).join("")}</div></div>
   <div class="field"><label>Mode</label><div class="seg full">${[["dark","Dark"],["light","Light"],["auto","Automatic"]].map(([k,n])=>`<button class="${md===k?"on":""}" data-act="skinmode" data-k="${k}">${n}</button>`).join("")}</div></div>`;}
 const MQD=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;if(MQD&&MQD.addEventListener) MQD.addEventListener("change",()=>{if(state.skinMode==="auto"){applySkin();renderAll();}});
-function applySkin(){if(state.skinMode==="auto") state.skin=MQD&&!MQD.matches?"rose":"midnight";else if(state.skinMode) state.skin=state.skinMode==="light"?"rose":"midnight";
+function applySkin(){setTimeout(()=>{try{pushWidgetsSoon();}catch(e){}},300);if(state.skinMode==="auto") state.skin=MQD&&!MQD.matches?"rose":"midnight";else if(state.skinMode) state.skin=state.skinMode==="light"?"rose":"midnight";
   document.documentElement.dataset.skin=state.skin==="rose"?"rose":"midnight";document.documentElement.dataset.theme=state.theme||"rose";
   try{const m=document.querySelector('meta[name="theme-color"]');if(m) m.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||m.content;}catch(e){}if(document.getElementById("themeBtn")) themeIcon();}
 document.addEventListener("click",e=>{
@@ -3689,9 +3705,11 @@ const QPL={on:false,list:[],i:0,a:null};
 function qPlayList(list){qStopList();if(!list.length) return;const q=QR();QPL.on=true;QPL.list=list;QPL.i=0;if(!QPL.a){QPL.a=new Audio();QPL.a.addEventListener("ended",()=>{QPL.i++;qPlayCur();});QPL.a.addEventListener("error",()=>{QPL.i++;qPlayCur();});}
   try{if(P.playing&&typeof audio!=="undefined") audio.pause();}catch(e){}qPlayCur();renderQuran();if(sheetFn) refreshSheet();}
 function qPlayCur(){if(!QPL.on) return;if(QPL.i>=QPL.list.length){qStopList();return;}const [s,a]=QPL.list[QPL.i],q=QR();
+  if(q.riw==="warsh"&&WMAP[s]===undefined){WMAP[s]=0;ensureWMap(s).then(m=>{WMAP[s]=m||0;}).catch(()=>{}).finally(()=>{if(QPL.on) qPlayCur();});return;}
+  if(q.riw==="warsh"&&wSkip(s,a)){QPL.i++;qPlayCur();return;}
   const rec=q.riw==="warsh"?(L().riw==="warsh"?L().rec:RECITERS.warsh[0][0]):(L().riw==="hafs"?L().rec:RECITERS.hafs[0][0]);
   if(isMQ(rec)){mqPlay(QPL.a,rec,s,a,q.riw==="warsh"?"warsh":"hafs",()=>{QPL.i++;qPlayCur();},()=>{toast("Couldn't play it. Check your internet connection.");qStopList();});}
-  else{mqStop(QPL.a);QPL.a.__src=null;QPL.a.src=AUDIO_BASE+rec+"/"+pad3(s)+pad3(a)+".mp3";QPL.a.play().catch(()=>{toast("Couldn't play it. Check your internet connection.");qStopList();});}
+  else{mqStop(QPL.a);QPL.a.__src=null;QPL.a.src=AUDIO_BASE+rec+"/"+pad3(s)+pad3(q.riw==="warsh"?wRange(s,a)[0]:a)+".mp3";QPL.a.play().catch(()=>{toast("Couldn't play it. Check your internet connection.");qStopList();});}
   document.querySelectorAll("#v-quran .qa.flash").forEach(x=>x.classList.remove("flash"));const els=document.querySelectorAll(`#v-quran [data-k="${s}:${a}"]`);els.forEach(x=>x.classList.add("flash"));if(els[0]&&!qPageMode()){try{els[0].scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}}}
 function qStopList(){if(QPL.a){try{mqStop(QPL.a);QPL.a.pause();}catch(e){}}const was=QPL.on;QPL.on=false;document.querySelectorAll("#v-quran .qa.flash").forEach(x=>x.classList.remove("flash"));if(was){renderQuran();if(sheetFn) refreshSheet();}}
 /* keep the screen awake while reading */
@@ -3750,7 +3768,7 @@ function pushWidgets(){const sb=SB();if(!sb||!sb.updateWidgets) return;try{
     adk[k]={label:LANG==="ar"?"":trString(C.t),sub:dn>=vis.length?trString("All done, masha'Allah!"):trString(dn+" / "+vis.length+" done · Tap to read")};});
   const m=minOn(today());
   const o={day:d.getFullYear()+"-"+doy,pct10:Math.round(S.total/TOTAL*1000),streakTxt:String(S.streak),todayTxt:trString(m+" / "+state.goalMin+" min today"),todayZero:trString("0 / "+state.goalMin+" min today"),
-    lPct:trString("of the Quran memorized"),lStart:trString("Start"),lListen:trString("Listen & repeat"),lRevise:trString("Revise"),lTap:trString("Tap to read"),adk,
+    lPct:trString("of the Quran memorized"),lStart:trString("Start"),lListen:trString("Listen & repeat"),lRevise:trString("Revise"),lTap:trString("Tap to read"),adk,theme:{t:state.theme||"rose",dark:document.documentElement.getAttribute("data-skin")!=="rose"},
     wird:{title:LANG==="ar"?"الورد اليومي":trString("Daily wird"),line:W().p?(LANG==="ar"?"الصفحة "+arDigits(W().p)+(W().s?" · "+AR[W().s]:""):trString("Page "+W().p)+(W().s?" · "+EN[W().s]:"")):trString("Not started yet"),
       today:trString(wirdToday()+" / "+(W().goal||5)+" pages today"),pct:Math.min(100,Math.round(wirdToday()/(W().goal||5)*100)),btn:trString(W().done===today()?"Read more":wirdToday()?"Continue":"Read"),done:W().done===today()},
     listen:{idle:trString("Listen to the Quran"),idleSub:trString("Tap play to continue where you stopped"),last:P.s?(LANG==="ar"?"سورة "+AR[P.s]:EN[P.s]+" · "+AR[P.s]):""},
