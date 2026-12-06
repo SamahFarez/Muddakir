@@ -20,6 +20,7 @@
   "changes": {
     "en": [
       "New Quran tab: real mushaf pages (Hafs or Warsh), tafsir, reasons of revelation, scientific miracles, named bookmarks and offline reading",
+      "Recite from memory: the app listens, shows each word you say right and waits on a mistake. Full player controls in timer sessions",
       "Daily wird: the app asks if you read today, saves the page where you stopped and reminds you",
       "Write your questions and reflections on any ayah, and find answers",
       "Morning adhkar in your order, short or full, with sources in your language",
@@ -30,6 +31,7 @@
     ],
     "fr": [
       "Nouvel onglet Coran : vraies pages de mushaf (Hafs ou Warsh), tafsir, causes de la révélation, miracles scientifiques, marque-pages nommés et lecture hors ligne",
+      "Réciter de mémoire : l'app écoute, affiche chaque mot bien dit et attend en cas d'erreur. Lecteur complet dans les séances avec minuteur",
       "Wird quotidien : l'app vous demande si vous avez lu, enregistre la page où vous vous êtes arrêté et vous le rappelle",
       "Écrivez vos questions et réflexions sur chaque verset, et trouvez des réponses",
       "Adhkar du matin dans votre ordre, version courte ou complète, avec les sources dans votre langue",
@@ -40,6 +42,7 @@
     ],
     "ar": [
       "تبويب جديد للقرآن: صفحات مصحف حقيقية (حفص أو ورش)، مع التفسير وأسباب النزول والإعجاز العلمي، وعلامات مسمّاة، وقراءة دون اتصال",
+      "التسميع من الحفظ: يستمع التطبيق ويُظهر كل كلمة صحيحة ويتوقف عند الخطأ. أزرار تحكم كاملة في جلسات المؤقّت",
       "الورد اليومي: يسألك التطبيق إن قرأت اليوم، ويحفظ الصفحة التي توقفت عندها ويذكّرك بها",
       "اكتب أسئلتك وخواطرك على كل آية، وابحث عن أجوبتها",
       "أذكار الصباح بترتيبك، مختصرة أو كاملة، مع المصادر بلغتك",

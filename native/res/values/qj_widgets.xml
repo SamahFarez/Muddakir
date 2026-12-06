@@ -11,7 +11,7 @@
     <string name="qj_w_wird">Muddakir · Daily wird</string>
     <string name="qj_w_listen">Muddakir · Listen</string>
     <string name="qj_w_ayah">Muddakir · Daily reminder</string>
-    <string name="qj_w_wird_desc">Where your daily wird stopped, and today\'s pages. Tap to pick it up</string>
+    <string name="qj_w_wird_desc">Where your daily wird stopped, and today's pages. Tap to pick it up</string>
     <string name="qj_w_listen_desc">Play, pause or stop the Quran recitation from your home screen</string>
     <string name="qj_w_ayah_desc">An ayah or hadith every day. Tap the arrow for another</string>
 </resources>
