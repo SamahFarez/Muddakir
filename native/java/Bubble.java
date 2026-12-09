@@ -90,7 +90,7 @@ public class Bubble {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding((int) (18 * d), (int) (8 * d), (int) (16 * d), (int) (8 * d));
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0xFF8A5CDB, 0xFFE58FC0});
+                Widgets.deep(c));
         float r = 20 * d;
         bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
         box.setBackground(bg);
@@ -129,6 +129,7 @@ public class Bubble {
                 PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.END;
         lp.y = (int) (dm.heightPixels * 0.14);
+        lp.windowAnimations = 0;
 
         box.setTranslationX(screenW);
         final boolean[] gone = {false};
@@ -138,11 +139,22 @@ public class Bubble {
             public void run() {
                 if (gone[0]) return;
                 gone[0] = true;
-                box.animate().translationX(box.getWidth() + 40 * d).setDuration(300).withEndAction(new Runnable() {
+                h.removeCallbacksAndMessages(null);
+                box.animate().cancel();
+                box.animate()
+                        .alpha(0f)
+                        .scaleX(0.94f)
+                        .scaleY(0.94f)
+                        .translationX(box.getTranslationX() + 24 * d)
+                        .setDuration(220)
+                        .setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f))
+                        .withLayer()
+                        .withEndAction(new Runnable() {
                     @Override
                     public void run() {
+                        box.setVisibility(View.INVISIBLE);
                         try {
-                            wm.removeView(box);
+                            wm.removeViewImmediate(box);
                         } catch (Exception ignored) {
                         }
                         next(c);
@@ -166,13 +178,17 @@ public class Bubble {
                         return true;
                     case android.view.MotionEvent.ACTION_MOVE: {
                         float dx = e.getRawX() - x0;
-                        if (Math.abs(dx) > slop) moved = true;
-                        box.setTranslationX(Math.max(0, dx));
+                        if (!moved && Math.abs(dx) > slop) {
+                            moved = true;
+                            box.animate().cancel();
+                        }
+                        if (moved && !gone[0]) box.setTranslationX(Math.max(0, dx));
                         return true;
                     }
                     case android.view.MotionEvent.ACTION_UP:
                     case android.view.MotionEvent.ACTION_CANCEL: {
                         float dx = e.getRawX() - x0;
+                        if (gone[0]) return true;
                         if (!moved || dx > 50 * d || dx < -50 * d) {
                             hide.run();
                         } else {
@@ -189,7 +205,7 @@ public class Bubble {
         box.post(new Runnable() {
             @Override
             public void run() {
-                box.animate().translationX(0).setDuration(450).setInterpolator(new DecelerateInterpolator()).start();
+                if (!gone[0]) box.animate().translationX(0).setDuration(450).setInterpolator(new DecelerateInterpolator()).withLayer().start();
             }
         });
         h.postDelayed(hide, 7000);
