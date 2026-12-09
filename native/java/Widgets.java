@@ -80,6 +80,16 @@ public class Widgets {
         {0xFFF8EFE4, 0xFFBFA287, 0xFFE0B07A, 0xFF2C1A08, 0xFF3A2414, 0xFF8C6C51, 0xFF9C5F2C, 0xFFFFFFFF},
         {0xFFF1F2F5, 0xFF9A9FAE, 0xFFC9CCD6, 0xFF15171C, 0xFF16181D, 0xFF6B717E, 0xFF3A3F4B, 0xFFFFFFFF}};
 
+    /* deep pair of each theme, for the side bubble (white text on it) */
+    static final int[][] DEEP = {{0xFF8A5CDB, 0xFFE58FC0}, {0xFF2A7FC4, 0xFF5A6FD8}, {0xFF24875F, 0xFF3E8F7A}, {0xFF9C5F2C, 0xFFB4823F}, {0xFF3A3F4B, 0xFF5C6270}};
+
+    static int[] deep(Context c) {
+        JSONObject t = data(c).optJSONObject("theme");
+        String name = t != null ? t.optString("t", "rose") : "rose";
+        for (int k = 0; k < TN.length; k++) if (TN[k].equals(name)) return DEEP[k];
+        return DEEP[0];
+    }
+
     static class Th {
         String key; boolean dark; int ink, muted, accent, btnInk;
     }

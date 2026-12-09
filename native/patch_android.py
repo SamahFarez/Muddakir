@@ -22,6 +22,8 @@ perms = (
 )
 if "SYSTEM_ALERT_WINDOW" not in m:
     m = m.replace("<application", perms + "\n    <application", 1)
+if "ACCESS_COARSE_LOCATION" not in m:
+    m = m.replace("<application", '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n\n    <application', 1)
 if "RECORD_AUDIO" not in m:
     m = m.replace("<application", '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
                   '    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n\n    <application', 1)
