@@ -1165,6 +1165,14 @@ body.qzen .qzenx{display:none!important}
 .bmcols{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px;font-size:13px}
 .dkh{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--accent)}.dkh .wxic svg{width:20px;height:20px}.dkh b{font-size:13.5px;color:var(--ink)}
 .card.wxline{display:flex;align-items:center;gap:10px;padding:10px 14px}
+
+.simg{margin-bottom:6px}.simgh{display:flex;align-items:baseline;gap:8px;margin:10px 2px 6px}.simgh b{font-size:13.5px;color:var(--accent)}.simgh small{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px}
+.simall{margin-top:10px;width:100%}.simprog{height:5px;border-radius:5px;background:var(--track);overflow:hidden}.simprog i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.simacc{border:1px solid var(--line);border-radius:14px;background:var(--card2);margin-bottom:8px;overflow:hidden}.simacc.open{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.simah{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);font:inherit;padding:10px 12px;cursor:pointer;text-align:start}
+.simn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:12px;flex:none}
+.simat{flex:1;min-width:0;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.simc{font-size:11.5px;color:var(--muted);flex:none}.simah i{font-style:normal;color:var(--muted);transition:transform .2s}.simacc.open .simah i{transform:rotate(90deg)}
+.simab{padding:0 10px 10px}.simrow.me{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--card))}
 </style>
 </head>
 <body>
@@ -3767,6 +3775,25 @@ function ayahSheetHTML(){const s=QA.s,a=QA.a,q=QR(),t=ayahText(s,a),gi=OFF[s]+a-
   ${QA.bm?`<div class="card qbmform"><input id="qbmname" class="lsel" maxlength="40" value="${esc(sName(s)+" "+a)}" aria-label="Bookmark name"><button class="btn sm primary" data-act="qbmsave">Save</button></div>`:""}
   <div class="seg full hseg" style="margin-top:12px"><button class="${QA.tab==="tafsir"?"on":""}" data-act="qtab" data-v="tafsir">Tafsir</button><button class="${QA.tab==="nuzul"?"on":""}" data-act="qtab" data-v="nuzul">Revelation</button><button class="${QA.tab==="ijaz"?"on":""}" data-act="qtab" data-v="ijaz">Scientific</button><button class="${QA.tab==="words"?"on":""}" data-act="qtab" data-v="words">${LANG==="ar"?"معاني الكلمات":LANG==="fr"?"Mot à mot":"Word by word"}</button></div>
   <div id="qabody" class="qabody"></div>`;}
+
+/* ---------- mutashabihat (Quranpedia), cached ---------- */
+const SIMC={};
+async function simFetch(s,a){const k=s+":"+a;if(SIMC[k]) return SIMC[k];const r=await cjson(`https://api.quranpedia.net/v1/ayah/${s}/${a}/similar`,15000);const o=(Array.isArray(r)?r:[])[0]||{};
+  const list=(o.ayahs||[]).map(x=>{const I=x.info||{};return {s:I.surah_id||(I.surah&&I.surah.id),a:I.number,t:String(x.text||I.text||"").replace(/<[^>]+>/g,"")};}).filter(x=>x.s&&x.a&&!(x.s===s&&x.a===a));
+  return SIMC[k]={list,notes:String(o.notes||"").replace(/<[^>]+>/g,"")};}
+function simMark(t,base){const me=String(base||"").split(/\s+/).map(arNorm).filter(Boolean);const set=new Set(me);
+  return t.split(/\s+/).map(wd=>me.length<2||set.has(arNorm(wd))?esc(wd):`<mark class="simd">${esc(wd)}</mark>`).join(" ");}
+function simGroups(list,base){const by={};list.forEach(x=>{(by[x.s]=by[x.s]||[]).push(x);});
+  return Object.keys(by).map(Number).sort((x,y)=>x-y).map(ss=>`<div class="simg"><div class="simgh"><b>${LANG==="ar"?"سورة "+AR[ss]:sName(ss)}</b><small class="num">${by[ss].length}</small></div>${by[ss].sort((x,y)=>x.a-y.a).map(x=>`<button class="simrow" data-act="qgo" data-s="${x.s}" data-a="${x.a}"><span class="simh"><small class="num">${x.s}:${x.a}</small></span><span class="ar simt" dir="rtl">${simMark(x.t,base)}</span></button>`).join("")}</div>`).join("");}
+const SIMALL={s:0,done:0,rows:{},busy:false,open:{}};
+async function simAllLoad(s){SIMALL.s=s;SIMALL.done=0;SIMALL.rows={};SIMALL.busy=true;SIMALL.open={};let i=1;
+  const worker=async()=>{while(i<=N[s]&&SIMALL.s===s){const a=i++;try{const o=await simFetch(s,a);if(o.list.length) SIMALL.rows[a]=o;}catch(e){}SIMALL.done++;if(SIMALL.done%6===0&&sheetFn) refreshSheet();}};
+  await Promise.all([worker(),worker(),worker(),worker(),worker()]);if(SIMALL.s===s){SIMALL.busy=false;if(sheetFn) refreshSheet();}}
+function simAllSheet(){return ()=>{const s=SIMALL.s,ks=Object.keys(SIMALL.rows).map(Number).sort((x,y)=>x-y);
+  return `<div class="sh-head"><div><div class="eyebrow">${LANG==="ar"?"المتشابهات":LANG==="fr"?"Versets semblables":"Similar ayahs"}</div><h2 style="font-size:21px">${LANG==="ar"?"سورة "+AR[s]:sName(s)}</h2></div>${closeBtn}</div>
+  ${SIMALL.busy?`<div class="simprog"><i style="width:${Math.round(SIMALL.done/N[s]*100)}%"></i></div><div class="muted" style="font-size:12px;margin:4px 0 10px">${LANG==="ar"?"جارٍ البحث":LANG==="fr"?"Recherche":"Searching"} · <span class="num">${SIMALL.done}/${N[s]}</span></div>`:`<div class="muted" style="font-size:12.5px;margin-bottom:10px">${ks.length?(LANG==="ar"?`${ks.length} آية لها متشابهات. اضغط على آية لترى نظائرها.`:LANG==="fr"?`${ks.length} versets ont des semblables. Touchez un verset pour les voir.`:`${ks.length} ayahs have similar ayahs. Tap one to see them.`):(LANG==="ar"?"لا توجد متشابهات في هذه السورة.":LANG==="fr"?"Aucun verset semblable dans cette sourate.":"No similar ayahs in this surah.")}</div>`}
+  ${ks.map(a=>{const o=SIMALL.rows[a],op=!!SIMALL.open[a];const base=ayahText(s,a);return `<div class="simacc${op?" open":""}"><button class="simah" data-act="qsimtog" data-a="${a}"><span class="num simn">${a}</span><span class="ar simat" dir="rtl">${esc(String(base||"").split(/\s+/).slice(0,7).join(" "))}${String(base||"").split(/\s+/).length>7?"…":""}</span><span class="simc num">${o.list.length}</span><i>›</i></button>
+    ${op?`<div class="simab"><button class="simrow me" data-act="qgo" data-s="${s}" data-a="${a}"><span class="simh"><b>${LANG==="ar"?"آيتك":LANG==="fr"?"Votre verset":"Your ayah"}</b><small class="num">${s}:${a}</small></span><span class="ar simt" dir="rtl">${esc(base||"")}</span></button>${simGroups(o.list,base)}</div>`:""}</div>`;}).join("")}`;};}
 /* ---------- search the Quran: by word (Arabic, without needing harakat), by meaning, by surah name or 2:255 ---------- */
 const QS={q:"",res:null,busy:false,ar:null,tr:{}};
 async function qsLoad(kind){const u=kind==="ar"?"https://api.alquran.cloud/v1/quran/quran-simple-clean":`https://api.alquran.cloud/v1/quran/${kind==="fr"?"fr.hamidullah":"en.sahih"}`;
@@ -3821,15 +3848,9 @@ async function loadAyahTab(){const s=QA.s;let a=QA.a;const box=()=>document.getE
     if(QA.s!==s||QA.a!==a||QA.tab!=="nuzul"||!box()) return;box().innerHTML=html;return;}
   if(QA.tab==="notes"){box().innerHTML=anTabHTML(s,a);return;}
   if(QA.tab==="sim"){box().innerHTML=`<div class="muted" style="padding:10px;text-align:center">Loading…</div>`;
-    try{const r=await cjson(`https://api.quranpedia.net/v1/ayah/${s}/${a}/similar`,15000);if(QA.tab!=="sim"||QA.s!==s) return;const o=(Array.isArray(r)?r:[])[0]||{};
-      const me=String(ayahText(s,a)||"").split(/\s+/).map(arNorm);const meSet=new Set(me);
-      const list=(o.ayahs||[]).map(x=>{const I=x.info||{};const ss=I.surah_id||(I.surah&&I.surah.id),aa=I.number;return {s:ss,a:aa,t:x.text||I.text||"",page:I.page_number};}).filter(x=>x.s&&x.a&&!(x.s===s&&x.a===a));
-      if(!list.length){box().innerHTML=`<div class="muted" style="font-size:13.5px;padding:8px 2px">${LANG==="ar"?"لا توجد آيات متشابهة مع هذه الآية.":LANG==="fr"?"Aucun verset semblable à celui-ci.":"No similar ayahs for this one."}</div>`;return;}
-      const mark=t=>t.split(/\s+/).map(wd=>!meSet.size||me.length<2||meSet.has(arNorm(wd))?esc(wd):`<mark class="simd">${esc(wd)}</mark>`).join(" ");
-      box().innerHTML=`<div class="simhint muted">${LANG==="ar"?"الكلمات الملوّنة تختلف عن آيتك.":LANG==="fr"?"Les mots colorés sont différents de votre verset.":"The coloured words differ from your ayah."}</div>`+
-        (o.notes&&LANG==="ar"?`<div class="simnote ar" dir="rtl">${esc(String(o.notes).replace(/<[^>]+>/g,""))}</div>`:"")+
-        list.map(x=>`<button class="simrow" data-act="qgo" data-s="${x.s}" data-a="${x.a}"><span class="simh"><b>${sName(x.s)}</b><small class="num">${x.s}:${x.a}</small></span><span class="ar simt" dir="rtl">${mark(String(x.t).replace(/<[^>]+>/g,""))}</span></button>`).join("")+
-        `<div class="muted" style="font-size:11px;margin-top:8px">Quranpedia</div>`;}
+    try{const o=await simFetch(s,a);if(QA.tab!=="sim"||QA.s!==s) return;
+      box().innerHTML=(o.list.length?`<div class="simhint muted">${LANG==="ar"?"الكلمات الملوّنة تختلف عن آيتك.":LANG==="fr"?"Les mots colorés sont différents de votre verset.":"The coloured words differ from your ayah."}</div>`+(o.notes&&LANG==="ar"?`<div class="simnote ar" dir="rtl">${esc(o.notes)}</div>`:"")+simGroups(o.list,ayahText(s,a)):`<div class="muted" style="font-size:13.5px;padding:8px 2px">${LANG==="ar"?"لا توجد آيات متشابهة مع هذه الآية.":LANG==="fr"?"Aucun verset semblable à celui-ci.":"No similar ayahs for this one."}</div>`)+
+        `<button class="btn full simall" data-act="qsimall" data-s="${QA.s}">${LANG==="ar"?`كل متشابهات سورة ${AR[QA.s]}`:LANG==="fr"?`Tous les versets semblables de ${sName(QA.s)}`:`All the similar ayahs in ${sName(QA.s)}`}</button><div class="muted" style="font-size:11px;margin-top:6px">Quranpedia</div>`;}
     catch(e){box().innerHTML=`<div class="muted" style="font-size:13.5px;padding:8px 2px">Couldn't load it. Check your internet connection.</div>`;}return;}
   if(QA.tab==="words"){box().innerHTML=`<div class="muted" style="padding:10px;text-align:center">Loading…</div>`;
     try{if(LANG==="ar"){const r=await cjson(`https://api.quranpedia.net/v1/ayah/${s}/${a}/meanings`,15000);if(QA.tab!=="words"||QA.s!==s) return;const bks=(Array.isArray(r)?r:[]).filter(b=>b.words&&b.words.length);
@@ -3947,6 +3968,8 @@ function qrAct(act,b){const q=QR();
     case "qretry":if(qPageMode()) qrLoadPage(QPG.n||q.page||1);else{QRT.key="";qrLoad();}return true;
     case "ankind":case "ansave":case "anedit":case "anansave":case "andel":case "anall":case "anfilter":case "anopen":return anHandle(act,b);
     case "qtab":QA.tab=b.dataset.v;AN.edit=null;AN.del=null;refreshSheet();loadAyahTab();return true;
+    case "qsimall":{const ss=+b.dataset.s;if(SIMALL.s!==ss||(!SIMALL.busy&&!Object.keys(SIMALL.rows).length)) simAllLoad(ss);openSheet(simAllSheet());return true;}
+    case "qsimtog":{const a2=+b.dataset.a;SIMALL.open[a2]=!SIMALL.open[a2];refreshSheet();return true;}
     case "qwbook":QA.wb=+b.dataset.v;loadAyahTab();return true;
     case "qnotes":QA.tab="notes";refreshSheet();loadAyahTab();return true;
     case "qsim":QA.tab="sim";refreshSheet();loadAyahTab();return true;

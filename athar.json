@@ -56,7 +56,8 @@
       "Quran: Listen on an ayah now plays it with your favourite reciter (Warsh too) and goes on to the next ayahs",
       "Bookmarks: tap the bookmark button, then the circle of the ayah where you stopped; it gets a coloured ring (6 colours) and goes to a new bookmark, an existing one or your daily wird",
       "Ayah window: Listen, Memorize, Notes, Similar ayahs (mutashabihat, with the different words highlighted), Copy, Share; new Word by word tab (meanings of rare words in Arabic); My place removed",
-      "Adhkar: new Rain, wind & sky section that works like the others (tap to count): rain, after rain, heavy rain, asking for rain, thunder, wind, new crescent, the moon, eclipse; no more counters in the list of sections"
+      "Adhkar: new Rain, wind & sky section that works like the others (tap to count): rain, after rain, heavy rain, asking for rain, thunder, wind, new crescent, the moon, eclipse; no more counters in the list of sections",
+      "Similar ayahs are grouped by surah, and a new list shows every ayah of the surah that has similar ayahs, with its similar ayahs one tap away"
     ],
     "fr": [
       "Page des prières : compte à rebours, notifications d'adhan, boussole de la qibla, mosquée la plus proche et horaires de la semaine",
@@ -96,7 +97,8 @@
       "Coran : Écouter sur un verset le joue avec votre récitant préféré (Warsh aussi) et continue avec les versets suivants",
       "Marque-pages : touchez le bouton marque-page, puis le cercle du verset où vous vous êtes arrêté ; il reçoit un anneau de couleur (6 couleurs) et va dans un nouveau marque-page, un existant ou votre wird quotidien",
       "Fenêtre du verset : Écouter, Mémoriser, Notes, Versets semblables (mutashabihat, avec les mots différents surlignés), Copier, Partager ; nouvel onglet Mot à mot ; « Mon endroit » retiré",
-      "Adhkar : nouvelle section Pluie, vent et ciel qui marche comme les autres (touchez pour compter) : pluie, après la pluie, forte pluie, demande de pluie, tonnerre, vent, nouveau croissant, la lune, éclipse ; plus de compteurs dans la liste des sections"
+      "Adhkar : nouvelle section Pluie, vent et ciel qui marche comme les autres (touchez pour compter) : pluie, après la pluie, forte pluie, demande de pluie, tonnerre, vent, nouveau croissant, la lune, éclipse ; plus de compteurs dans la liste des sections",
+      "Les versets semblables sont groupés par sourate, et une nouvelle liste montre tous les versets de la sourate qui ont des semblables, à un toucher"
     ],
     "ar": [
       "صفحة الصلاة: العد التنازلي للصلاة القادمة، وتنبيهات الأذان، وبوصلة القبلة، وأقرب مسجد، ومواقيت الأسبوع",
@@ -136,7 +138,8 @@
       "المصحف: «استماع» على الآية يشغّلها بقارئك المفضّل (وورش أيضًا) ويتابع الآيات التالية",
       "العلامات: اضغط زر العلامة ثم دائرة الآية التي توقفت عندها، فتُلوَّن بحلقة (٦ ألوان) وتُحفظ في علامة جديدة أو قديمة أو في وردك اليومي",
       "نافذة الآية: استماع، حفظ، ملاحظات، المتشابهات (مع تلوين الكلمات المختلفة)، نسخ، مشاركة؛ وتبويب جديد لمعاني الكلمات الغريبة؛ وحُذف «موضعي»",
-      "الأذكار: قسم جديد «المطر والرعد والريح والقمر» يعمل مثل غيره (اضغط للعدّ): المطر، بعده، اشتداده، الاستسقاء، الرعد، الريح، رؤية الهلال، القمر، الكسوف؛ ولا عدّادات في قائمة الأقسام"
+      "الأذكار: قسم جديد «المطر والرعد والريح والقمر» يعمل مثل غيره (اضغط للعدّ): المطر، بعده، اشتداده، الاستسقاء، الرعد، الريح، رؤية الهلال، القمر، الكسوف؛ ولا عدّادات في قائمة الأقسام",
+      "المتشابهات مرتّبة حسب السورة، وقائمة جديدة تعرض كل آيات السورة التي لها متشابهات، ونظائرها بلمسة"
     ]
   }
 }
