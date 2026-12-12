@@ -49,8 +49,10 @@
       "Prayer times widget with the next prayer and a refresh button",
       "Adhkar: the Arabic text has one size for all, and Start again asks you to confirm",
       "New option for non-Arabic readers: show only the phonetics and the meaning in the adhkar and the Quran scroll view",
-      "Mark your mistakes on the mushaf page like in your own book: a small circle on a haraka, a tall oval on a letter, or an X between two words, placed exactly on the ink you tap; a pencil button shows or hides them",
-      "Quran: the surah field now shows the juz and the page under the name"
+      "Mark your mistakes on the mushaf page: a circle on a haraka, a highlight over the height of the line on a letter, or an X on the line between two words; the pencil at the top shows them and lets you edit (zoom, eraser, colour, erase all), or hides them",
+      "Quran: the surah field now shows the juz and the page under the name",
+      "Tap the mushaf page once to hide all the bars and read in full screen; tap again to bring them back",
+      "Daily wird: if you read in your own mushaf or another app, note the page (or surah and ayah) where you stopped"
     ],
     "fr": [
       "Page des prières : compte à rebours, notifications d'adhan, boussole de la qibla, mosquée la plus proche et horaires de la semaine",
@@ -83,8 +85,10 @@
       "Widget des horaires de prière avec la prochaine prière et un bouton d'actualisation",
       "Adhkar : le texte arabe a la même taille partout, et Recommencer demande une confirmation",
       "Nouvelle option pour ceux qui ne lisent pas l'arabe : afficher seulement la phonétique et le sens dans les adhkar et le Coran en vue défilante",
-      "Marquez vos erreurs sur la page du mushaf comme dans votre livre : un petit cercle sur une haraka, un ovale sur une lettre, ou un X entre deux mots, posés exactement sur l'encre touchée ; un bouton crayon les affiche ou les cache",
-      "Coran : le champ de la sourate affiche le juz et la page sous le nom"
+      "Marquez vos erreurs sur la page du mushaf : un cercle sur une haraka, un surlignage de la hauteur de la ligne sur une lettre, ou un X sur la ligne entre deux mots ; le crayon en haut les affiche pour les modifier (zoom, gomme, couleur, tout effacer), ou les cache",
+      "Coran : le champ de la sourate affiche le juz et la page sous le nom",
+      "Touchez la page du mushaf une fois pour cacher toutes les barres et lire en plein écran ; touchez encore pour les faire revenir",
+      "Wird quotidien : si vous avez lu dans votre mushaf ou une autre app, notez la page (ou la sourate et le verset) où vous vous êtes arrêté"
     ],
     "ar": [
       "صفحة الصلاة: العد التنازلي للصلاة القادمة، وتنبيهات الأذان، وبوصلة القبلة، وأقرب مسجد، ومواقيت الأسبوع",
@@ -117,8 +121,10 @@
       "ودجت مواقيت الصلاة مع الصلاة القادمة وزر تحديث",
       "الأذكار: حجم واحد للنص العربي، وزر «البدء من جديد» يطلب التأكيد",
       "خيار جديد لغير القارئين بالعربية: عرض النطق والمعنى فقط في الأذكار وفي المصحف بوضع التمرير",
-      "علّم أخطاءك على صفحة المصحف كما في مصحفك: دائرة صغيرة على الحركة، وشكل بيضاوي على الحرف، أو × بين كلمتين، توضع بدقة على الحبر الذي تلمسه؛ وزر القلم يُظهرها أو يخفيها",
-      "المصحف: خانة السورة تعرض الجزء والصفحة تحت الاسم"
+      "علّم أخطاءك على صفحة المصحف: دائرة على الحركة، وتظليل بارتفاع السطر على الحرف، أو × على السطر بين كلمتين؛ القلم في الأعلى يُظهرها لتعديلها (تكبير، ممحاة، لون، مسح الكل) أو يخفيها",
+      "المصحف: خانة السورة تعرض الجزء والصفحة تحت الاسم",
+      "اضغط على صفحة المصحف مرة لإخفاء كل الأشرطة والقراءة بملء الشاشة؛ واضغط مرة أخرى لإظهارها",
+      "الورد اليومي: إن قرأت في مصحفك أو في تطبيق آخر، سجّل الصفحة (أو السورة والآية) التي توقفت عندها"
     ]
   }
 }
