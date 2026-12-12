@@ -17,6 +17,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Use the fixed signing key (same key on every build)
@@ -62,7 +63,15 @@ jobs:
           }
           EOF
       - run: chmod +x android/gradlew
-      - run: cd android && ./gradlew assembleDebug
+      - name: Build the APK (tries again if a download server is busy)
+        run: |
+          cd android
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "Build failed (try $i). Waiting before trying again..."
+            sleep $((i * 45))
+          done
+          exit 1
       - name: Show the signing key fingerprint (must start with 81:00:45:BE)
         run: |
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
