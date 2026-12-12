@@ -757,7 +757,8 @@ body:not([data-view="home"]) header.top{display:none!important}
 #qrub{position:fixed;left:50%;bottom:calc(var(--navh,72px) + 18px);transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--ink);font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);transition:opacity .3s,transform .3s}
 #qrub.show{opacity:1;transform:translate(-50%,0)}.qrubi{color:var(--accent);font-size:18px}
 body.qzen #qrub{bottom:24px}
-.qimg.inR,.qimg.inR~.qink{animation:qinR .26s cubic-bezier(.2,.7,.3,1)}.qimg.inL,.qimg.inL~.qink{animation:qinL .26s cubic-bezier(.2,.7,.3,1)}
+.qimg.inR{animation:qinR .26s cubic-bezier(.2,.7,.3,1)}.qimg.inL{animation:qinL .26s cubic-bezier(.2,.7,.3,1)}
+.qink{transition:opacity .16s}.qink.wait{opacity:0;transition:none}
 @keyframes qinR{from{transform:translateX(-105%)}to{transform:none}}
 @keyframes qinL{from{transform:translateX(105%)}to{transform:none}}
 .qpage.img{perspective:1400px}
@@ -1128,7 +1129,7 @@ header.top .hk{font-size:21px}
 .qinkb i{position:absolute;top:-5px;inset-inline-end:-5px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:var(--bg);font-size:10px;font-style:normal;font-weight:800;display:grid;place-items:center;padding:0 3px}
 #qinkbar{position:fixed;left:10px;right:10px;bottom:calc(var(--navh,64px) + 12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--nav);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));box-shadow:0 10px 30px -10px rgba(0,0,0,.5);backdrop-filter:blur(14px);font-size:13.5px}
 #qinkbar span{flex:1}
-body.qinking #qpage{outline:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px;border-radius:12px;cursor:crosshair}
+
 .inkzoom{position:relative;margin:12px auto 0;border-radius:16px;border:1px solid var(--line);background-color:var(--card2);background-repeat:no-repeat;overflow:hidden;cursor:crosshair;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .inkzoom svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .inktools button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px}.inktools svg{width:15px;height:15px;flex:none}
@@ -4284,7 +4285,7 @@ function qPageHTML(){const q=QR(),d=QPG.d,n=QPG.n||q.page||1,m=qMus();const s=d?
   return qBarHTML(s,juz,n)+`<div class="qpage${d&&d.img?" img":""}" id="qpage" dir="rtl">${body}</div>`;}
 /* hold a page image: pick an ayah of this page */
 (function(){let t=null,x0=0,y0=0;
-  document.addEventListener("pointerdown",e=>{const im=e.target.closest&&e.target.closest("#qpage .qimg");if(!im||QINK.edit) return;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>{t=null;try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}openSheet(pageAyahSheet());},480);},{passive:true});
+  document.addEventListener("pointerdown",e=>{const im=e.target.closest&&e.target.closest("#qpage .qimg");if(!im||QBM.pick) return;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>{t=null;try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}openSheet(pageAyahSheet());},480);},{passive:true});
   document.addEventListener("pointermove",e=>{if(t&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10)){clearTimeout(t);t=null;}},{passive:true});
   ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{if(t){clearTimeout(t);t=null;}},{passive:true}));
   document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#qpage")) e.preventDefault();});})();
@@ -4359,13 +4360,15 @@ function inkBtn(){const L=inkList(),on=!!state.qinkShow;return `<button class="i
 function inkBox(pg,t){if(t===pg) return {x:0,y:0,w:pg.clientWidth,h:pg.clientHeight};let x=0,y=0,e=t;while(e&&e!==pg){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}if(e!==pg){const pr=pg.getBoundingClientRect(),tr=t.getBoundingClientRect();return {x:tr.left-pr.left,y:tr.top-pr.top,w:t.offsetWidth,h:t.offsetHeight};}return {x,y,w:t.offsetWidth,h:t.offsetHeight};}
 let inkRT=0;function inkRetry(){if(inkRT>12) return;inkRT++;setTimeout(()=>{inkPaint();bmPaint();},150);}
 document.addEventListener("load",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("qimg")){inkRT=0;setTimeout(()=>{inkPaint();bmPaint();},20);}},true);
+function inkSettle(sv,t){if(!sv||!t||t.tagName!=="IMG") return;const anim=(t.classList.contains("inR")||t.classList.contains("inL"))&&!t.__settled;if(!anim) return;sv.classList.add("wait");
+  if(!t.__setL){t.__setL=1;const done=()=>{t.__settled=1;document.querySelectorAll("#qpage .qink.wait").forEach(v=>v.classList.remove("wait"));};t.addEventListener("animationend",done,{once:true});setTimeout(done,420);}}
 function inkPaint(){const pg=document.getElementById("qpage");if(!pg||!qPageMode()) return;if(state.qinkShow&&!QINK.edit&&view==="quran"){QINK.edit=true;document.body.classList.add("qinking");}let sv=pg.querySelector(".qink");const t=inkTarget();
   const L=inkList(),show=state.qinkShow||QINK.edit;const ob=pg.querySelector(".qinkfab");if(ob) ob.remove();
   document.querySelectorAll(".qinkbtn").forEach(bt=>{bt.outerHTML=inkBtn();});
   if(!t||!show||!L.length){if(sv) sv.remove();return;}
   const lb=inkBox(pg,t),W=lb.w,H=lb.h;if(!W||!H){inkRetry();return;}
   if(!sv){sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("class","qink");pg.appendChild(sv);}
-  sv.style.left=lb.x+"px";sv.style.top=lb.y+"px";sv.style.width=W+"px";sv.style.height=H+"px";sv.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  inkSettle(sv,t);sv.style.left=lb.x+"px";sv.style.top=lb.y+"px";sv.style.width=W+"px";sv.style.height=H+"px";sv.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const c=inkCols();sv.innerHTML=L.map(m=>inkShape(m,W,H,c)).join("");}
 function inkMenuSheet(){return ()=>{const n=inkList().length,all=Object.values(state.qink||{}).reduce((a,x)=>a+x.length,0);
   const row=(act,ic,t,sub,cls)=>`<button class="setrow${cls?" "+cls:""}" data-act="${act}"><span class="iico">${ic}</span><span class="setrt"><b>${t}</b>${sub?`<span>${sub}</span>`:""}</span></button>`;
@@ -4397,8 +4400,14 @@ document.addEventListener("click",e=>{const zb=e.target.closest&&e.target.closes
     const dup=L.some(m=>m.t===QINK.tool&&Math.abs(m.x-g2.x)<Math.max(.006,(m.t==="w"||m.t==="l"?(m.rx||0)*.8:0))&&Math.abs(m.y-g2.y)<.008);
     if(dup){toast(LANG==="ar"?"هذه العلامة موجودة":LANG==="fr"?"Déjà marqué ici":"Already marked here");return;}const o={t:QINK.tool};for(const k2 in g2) if(g2[k2]!=null) o[k2]=+(+g2[k2]).toFixed(5);L.push(o);try{navigator.vibrate&&navigator.vibrate(10);}catch(x){}}
   inkSave(L);refreshSheet();inkPaint();});
-document.addEventListener("click",e=>{if(!QINK.edit||sheetFn) return;const pg=document.getElementById("qpage");if(!pg||!pg.contains(e.target)||e.target.closest(".qinkfab")) return;const t=inkTarget();const r=t.getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||y<0||x>1||y>1) return;e.stopPropagation();e.preventDefault();QINK.zoom={x,y};openSheet(inkZoomSheet());},true);
+const QTAP={x:0,y:0,t:0,last:0,tm:null};
+document.addEventListener("pointerdown",e=>{QTAP.x=e.clientX;QTAP.y=e.clientY;QTAP.t=Date.now();},true);
+document.addEventListener("click",e=>{if(!QINK.edit||sheetFn||QBM.pick) return;const pg=document.getElementById("qpage");if(!pg||!pg.contains(e.target)||e.target.closest("button")) return;const t=inkTarget();if(!t) return;
+  e.stopPropagation();e.preventDefault();
+  if(Math.hypot(e.clientX-QTAP.x,e.clientY-QTAP.y)>10||Date.now()-QTAP.t>450) return; /* a swipe or a hold, not a tap */
+  const now=Date.now();if(now-QTAP.last<320){clearTimeout(QTAP.tm);QTAP.last=0;qrZen();return;} /* double tap: full screen */
+  QTAP.last=now;const r=t.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||y<0||x>1||y>1) return;
+  clearTimeout(QTAP.tm);QTAP.tm=setTimeout(()=>{if(sheetFn||!QINK.edit) return;QINK.zoom={x,y};openSheet(inkZoomSheet());},300);},true);
 
 /* ---------- bookmark: tap the ayah's circle, it gets a coloured ring ---------- */
 const QBM={pick:false,pos:null,col:null};
@@ -4454,7 +4463,7 @@ function bmPaint(){const pg=document.getElementById("qpage");if(!pg||!qPageMode(
   const L=q.bms.filter(x=>x.pos&&x.p===n&&x.m===m).map(x=>({pos:x.pos,col:x.col}));if(w.pos&&w.p===n&&w.pm===m) L.push({pos:w.pos,col:w.col});if(QBM.pos&&sheetFn) L.push({pos:QBM.pos,col:QBM.col});
   if(!t||!L.length){if(sv) sv.remove();return;}const lb=inkBox(pg,t),W2=lb.w,H2=lb.h;if(!W2){inkRetry();return;}
   if(!sv){sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("class","qink qbmk");pg.appendChild(sv);}
-  sv.style.left=lb.x+"px";sv.style.top=lb.y+"px";sv.style.width=W2+"px";sv.style.height=H2+"px";sv.setAttribute("viewBox",`0 0 ${W2} ${H2}`);
+  inkSettle(sv,t);sv.style.left=lb.x+"px";sv.style.top=lb.y+"px";sv.style.width=W2+"px";sv.style.height=H2+"px";sv.setAttribute("viewBox",`0 0 ${W2} ${H2}`);
   const src=t.tagName==="IMG"?t.src:"",blend=t.tagName==="IMG"?getComputedStyle(t).mixBlendMode:"normal";
   sv.innerHTML=L.map((o,i)=>{const c=bmColor(o.col);const sh=bmShape(o.pos,"x");if(sh===undefined) return "";if(sh){const X=sh.x*W2,Y=sh.y*H2,BW=sh.w*W2,BH=sh.h*H2,id="bk"+i;
       const defs=`<defs><mask id="${id}m" maskUnits="userSpaceOnUse" x="${X}" y="${Y}" width="${BW}" height="${BH}"><image href="${sh.mask}" x="${X}" y="${Y}" width="${BW}" height="${BH}" preserveAspectRatio="none"/></mask><clipPath id="${id}c"><rect x="${X}" y="${Y}" width="${BW}" height="${BH}"/></clipPath>
