@@ -757,7 +757,7 @@ body:not([data-view="home"]) header.top{display:none!important}
 #qrub{position:fixed;left:50%;bottom:calc(var(--navh,72px) + 18px);transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--ink);font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px);transition:opacity .3s,transform .3s}
 #qrub.show{opacity:1;transform:translate(-50%,0)}.qrubi{color:var(--accent);font-size:18px}
 body.qzen #qrub{bottom:24px}
-.qimg.inR{animation:qinR .26s cubic-bezier(.2,.7,.3,1)}.qimg.inL{animation:qinL .26s cubic-bezier(.2,.7,.3,1)}
+.qimg.inR,.qimg.inR~.qink{animation:qinR .26s cubic-bezier(.2,.7,.3,1)}.qimg.inL,.qimg.inL~.qink{animation:qinL .26s cubic-bezier(.2,.7,.3,1)}
 @keyframes qinR{from{transform:translateX(-105%)}to{transform:none}}
 @keyframes qinL{from{transform:translateX(105%)}to{transform:none}}
 .qpage.img{perspective:1400px}
@@ -1177,6 +1177,10 @@ body.qzen .qzenx{display:none!important}
 /* Arabic: arrows point the reading way (back = right, open a sub-page = left) */
 html[dir="rtl"] svg:has(> path[d="M15 5l-7 7 7 7"]):not(.maphead svg):not(.backlink svg),
 html[dir="rtl"] svg:has(> path[d="M9 5l7 7-7 7"]):not(.maphead svg):not(.backlink svg){transform:scaleX(-1)}
+
+.inktools button{flex-direction:column!important;gap:0!important;line-height:1.1}
+.inkex{font-family:Amiri,var(--f-ar),serif;font-size:22px;line-height:1.5;height:32px;margin-bottom:2px;display:flex;align-items:center;gap:1px}.inkex i{font-style:normal;font-family:var(--f-ui,system-ui);font-size:13px;color:#e5394a;margin:0 2px}
+.inktools button.on .inkex i{color:inherit}
 </style>
 </head>
 <body>
@@ -4286,7 +4290,7 @@ function inkTarget(){const pg=document.getElementById("qpage");if(!pg) return nu
 function inkCol(){const dk=qDark();return state.qinkCol==="accent"?getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#e57":(dk?"rgba(236,236,244,.88)":"rgba(52,52,64,.82)");}
 /* read the ink of the page image, so a mark sits exactly on the haraka / letter / line you tapped */
 const INKPX={};
-function inkPixels(){const t=inkTarget();if(!t||t.tagName!=="IMG"||!t.naturalWidth) return null;const k=t.src;if(INKPX[k]) return INKPX[k];
+function inkPixels(){const t=inkTarget();if(!t||t.tagName!=="IMG"||!t.naturalWidth||!t.complete) return null;const k=t.src;if(INKPX[k]) return INKPX[k];
   try{const w=t.naturalWidth,h=t.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(t,0,0);const d=g.getImageData(0,0,w,h).data;
     let transp=0,lum=[];for(let i=0;i<4000;i++){const j=(Math.floor(Math.random()*w*h))*4;if(d[j+3]<200) transp++;lum.push(.3*d[j]+.59*d[j+1]+.11*d[j+2]);}
     lum.sort((a,b)=>a-b);const bg=lum[Math.floor(lum.length/2)];const useA=transp>400;
@@ -4327,13 +4331,16 @@ function inkShape(m,W,H,c){const x=m.x*W,y=m.y*H;c=c||inkCols();
   if(m.t==="l"){const rx=(m.rx||.012)*W,ry=(m.ry||.012)*H;const rr=Math.min(rx,ry)*.45;return `<rect x="${x-rx}" y="${y-ry}" width="${2*rx}" height="${2*ry}" rx="${rr}" fill="${c}" fill-opacity=".32" stroke="${c}" stroke-opacity=".55" stroke-width="${Math.max(.8,W/700)}"/>`;}
   return `<circle cx="${x}" cy="${y}" r="${(m.rx||.01)*W}" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="${Math.max(1.3,W/330)}"/>`;}
 function inkBtn(){const L=inkList(),on=!!state.qinkShow;return `<button class="iconbtn qinkbtn${on?" on":""}" data-act="qinkmenu" aria-label="My mistake marks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 013 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg>${!on&&L.length?`<i class="num">${L.length}</i>`:""}</button>`;}
+function inkBox(pg,t){if(t===pg) return {x:0,y:0,w:pg.clientWidth,h:pg.clientHeight};let x=0,y=0,e=t;while(e&&e!==pg){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}if(e!==pg){const pr=pg.getBoundingClientRect(),tr=t.getBoundingClientRect();return {x:tr.left-pr.left,y:tr.top-pr.top,w:t.offsetWidth,h:t.offsetHeight};}return {x,y,w:t.offsetWidth,h:t.offsetHeight};}
+let inkRT=0;function inkRetry(){if(inkRT>12) return;inkRT++;setTimeout(()=>{inkPaint();bmPaint();},150);}
+document.addEventListener("load",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("qimg")){inkRT=0;setTimeout(()=>{inkPaint();bmPaint();},20);}},true);
 function inkPaint(){const pg=document.getElementById("qpage");if(!pg||!qPageMode()) return;if(state.qinkShow&&!QINK.edit&&view==="quran"){QINK.edit=true;document.body.classList.add("qinking");}let sv=pg.querySelector(".qink");const t=inkTarget();
   const L=inkList(),show=state.qinkShow||QINK.edit;const ob=pg.querySelector(".qinkfab");if(ob) ob.remove();
   document.querySelectorAll(".qinkbtn").forEach(bt=>{bt.outerHTML=inkBtn();});
   if(!t||!show||!L.length){if(sv) sv.remove();return;}
-  const pr=pg.getBoundingClientRect(),tr=t.getBoundingClientRect();const W=tr.width,H=tr.height;if(!W||!H) return;
+  const lb=inkBox(pg,t),W=lb.w,H=lb.h;if(!W||!H){inkRetry();return;}
   if(!sv){sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("class","qink");pg.appendChild(sv);}
-  sv.style.left=(tr.left-pr.left+pg.scrollLeft)+"px";sv.style.top=(tr.top-pr.top+pg.scrollTop)+"px";sv.style.width=W+"px";sv.style.height=H+"px";sv.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  sv.style.left=lb.x+"px";sv.style.top=lb.y+"px";sv.style.width=W+"px";sv.style.height=H+"px";sv.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const c=inkCols();sv.innerHTML=L.map(m=>inkShape(m,W,H,c)).join("");}
 function inkMenuSheet(){return ()=>{const n=inkList().length,all=Object.values(state.qink||{}).reduce((a,x)=>a+x.length,0);
   const row=(act,ic,t,sub,cls)=>`<button class="setrow${cls?" "+cls:""}" data-act="${act}"><span class="iico">${ic}</span><span class="setrt"><b>${t}</b>${sub?`<span>${sub}</span>`:""}</span></button>`;
@@ -4352,7 +4359,7 @@ function inkZoomSheet(){return ()=>{const z=QINK.zoom;if(!z) return "";const t=i
   const marks=L.map((m,i)=>{const px=m.x*Wd*Z-ox,py=m.y*Hd*Z-oy;if(px<-60||py<-60||px>BW+60||py>BH+60) return "";const sx=Wd*Z/BW,sy=Hd*Z/BH;return inkShape({t:m.t,x:px/BW,y:py/BH,rx:m.rx&&m.rx*sx,ry:m.ry&&m.ry*sy,k:m.k&&m.k*sx},BW,BH,col);}).join("");
   const tool=(k,l,ic)=>`<button class="${QINK.tool===k?"on":""}" data-act="qinktool" data-v="${k}">${ic}<span>${l}</span></button>`;
   return `<div class="sh-head"><div><h2 style="font-size:20px">${LANG==="ar"?"ضع علامة":LANG==="fr"?"Placer une marque":"Place a mark"}</h2></div>${closeBtn}</div>
-   <div class="seg full inktools">${tool("h",LANG==="ar"?"حركة":LANG==="fr"?"Haraka":"Haraka",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/></svg>')}${tool("l",LANG==="ar"?"حرف":LANG==="fr"?"Lettre":"Letter",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>')}${tool("x",LANG==="ar"?"زيادة":LANG==="fr"?"Ajout":"Extra",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>')}${tool("e",LANG==="ar"?"ممحاة":LANG==="fr"?"Gomme":"Eraser",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3a1.5 1.5 0 010 2.1L11 18H7l-3-3a1.5 1.5 0 010-2.1l10.4-8.4a1.5 1.5 0 012.1 0z"/><path d="M9 9.5l5.5 5.5M11 18h9"/></svg>')}</div>
+   <div class="seg full inktools">${tool("h",LANG==="ar"?"حركة":LANG==="fr"?"Haraka":"Haraka",'<span class="inkex ar">\u0640\u064F\u0640</span>')}${tool("l",LANG==="ar"?"حرف":LANG==="fr"?"Lettre":"Letter",'<span class="inkex ar">ع</span>')}${tool("x",LANG==="ar"?"زيادة":LANG==="fr"?"Ajout":"Extra",'<span class="inkex ar">ب<i>×</i>ت</span>')}${tool("e",LANG==="ar"?"ممحاة":LANG==="fr"?"Gomme":"Eraser",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3a1.5 1.5 0 010 2.1L11 18H7l-3-3a1.5 1.5 0 010-2.1l10.4-8.4a1.5 1.5 0 012.1 0z"/><path d="M9 9.5l5.5 5.5M11 18h9"/></svg>')}</div>
    <div class="inkzoom${img?"":" txt"}" id="inkzoom" style="width:${BW}px;height:${BH}px;${img?`background-image:url('${img}');background-size:${Wd*Z}px ${Hd*Z}px;background-position:${-ox}px ${-oy}px`:""}"><svg viewBox="0 0 ${BW} ${BH}">${marks}</svg></div>
    <div class="inkfoot"><div class="inksw">${INK_SW.map(c=>`<button class="${(state.qinkCol||INK_SW[0])===c?"on":""}" data-act="qinkcol" data-v="${c}" style="--c:${c==="accent"?"var(--accent)":c}" aria-label="Colour"></button>`).join("")}</div>
     <div class="inkz"><button data-act="qinkz" data-d="-1" aria-label="Zoom out">−</button><button data-act="qinkz" data-d="1" aria-label="Zoom in">+</button><button class="inkbin${QINK.armErase?" on":""}" data-act="qinkerase" aria-label="Erase everything"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div>
@@ -4382,7 +4389,7 @@ function bmSnap(fx,fy){const P=inkPixels();if(!P) return {x:fx,y:fy,r:.022};cons
 
 /* fill the inside of the ayah marker's ornament (not the number), like a coloured rub' sign */
 const BMSHAPE={};
-function bmShape(pos,col){const t=inkTarget();const P=inkPixels();if(!P||!t) return null;const key=t.src+"|"+pos.x.toFixed(4)+"|"+pos.y.toFixed(4)+"|"+col;if(BMSHAPE[key]!==undefined) return BMSHAPE[key];
+function bmShape(pos,col){const t=inkTarget();if(!t) return null;const P=inkPixels();if(!P){if(t.tagName==="IMG"&&(!t.complete||!t.naturalWidth)){inkRetry();return undefined;}return null;}const key=t.src+"|"+pos.x.toFixed(4)+"|"+pos.y.toFixed(4)+"|"+col;if(BMSHAPE[key]!==undefined) return BMSHAPE[key];if(t.tagName==="IMG"&&(!t.complete||!t.naturalWidth)){inkRetry();return undefined;}
   const {w,h,ink}=P,at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&ink[y*w+x];const X0=Math.round(pos.x*w),Y0=Math.round(pos.y*h);
   /* the marker's frame = the biggest piece of ink around the tap (the digits are smaller pieces inside it) */
   const R=Math.round(w*.03),lim=Math.round(w*.06),seen=new Uint8Array(w*h);let x1=0,y1=0,x2=-1,y2=-1,bestA=0;
@@ -4424,10 +4431,10 @@ function bmShape(pos,col){const t=inkTarget();const P=inkPixels();if(!P||!t) ret
   return BMSHAPE[key]={url:cv.toDataURL(),x:x1/w,y:y1/h,w:bw/w,h:bh/h};}
 function bmPaint(){const pg=document.getElementById("qpage");if(!pg||!qPageMode()) return;let sv=pg.querySelector(".qbmk");const t=inkTarget();const q=QR(),n=QPG.n||q.page||1,m=qMus(),w=W();
   const L=q.bms.filter(x=>x.pos&&x.p===n&&x.m===m).map(x=>({pos:x.pos,col:x.col}));if(w.pos&&w.p===n&&w.pm===m) L.push({pos:w.pos,col:w.col});if(QBM.pos&&sheetFn) L.push({pos:QBM.pos,col:QBM.col});
-  if(!t||!L.length){if(sv) sv.remove();return;}const pr=pg.getBoundingClientRect(),tr=t.getBoundingClientRect(),W2=tr.width,H2=tr.height;if(!W2) return;
+  if(!t||!L.length){if(sv) sv.remove();return;}const lb=inkBox(pg,t),W2=lb.w,H2=lb.h;if(!W2){inkRetry();return;}
   if(!sv){sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("class","qink qbmk");pg.appendChild(sv);}
-  sv.style.left=(tr.left-pr.left)+"px";sv.style.top=(tr.top-pr.top)+"px";sv.style.width=W2+"px";sv.style.height=H2+"px";sv.setAttribute("viewBox",`0 0 ${W2} ${H2}`);
-  sv.innerHTML=L.map(o=>{const c=bmColor(o.col);const sh=bmShape(o.pos,c);if(sh) return `<image href="${sh.url}" x="${sh.x*W2}" y="${sh.y*H2}" width="${sh.w*W2}" height="${sh.h*H2}" preserveAspectRatio="none" style="image-rendering:auto"/>`;
+  sv.style.left=lb.x+"px";sv.style.top=lb.y+"px";sv.style.width=W2+"px";sv.style.height=H2+"px";sv.setAttribute("viewBox",`0 0 ${W2} ${H2}`);
+  sv.innerHTML=L.map(o=>{const c=bmColor(o.col);const sh=bmShape(o.pos,c);if(sh===undefined) return "";if(sh) return `<image href="${sh.url}" x="${sh.x*W2}" y="${sh.y*H2}" width="${sh.w*W2}" height="${sh.h*H2}" preserveAspectRatio="none" style="image-rendering:auto"/>`;
     const x=o.pos.x*W2,y=o.pos.y*H2,r=o.pos.r*W2;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity=".32" stroke="${c}" stroke-width="${Math.max(1.6,W2/260)}"/>`;}).join("");}
 document.addEventListener("click",e=>{if(!QBM.pick) return;const pg=document.getElementById("qpage");if(!pg||!pg.contains(e.target)) return;const t=inkTarget();if(!t) return;const r=t.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||y<0||x>1||y>1) return;e.stopPropagation();e.preventDefault();QBM.pick=false;bmHint();
