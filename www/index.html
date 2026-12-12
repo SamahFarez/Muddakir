@@ -1143,7 +1143,7 @@ body.qinking #qpage{outline:2px dashed color-mix(in srgb,var(--accent) 55%,trans
 .inkfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .inksw{display:flex;gap:8px}.inksw button{width:24px;height:24px;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line);padding:0;cursor:pointer}.inksw button.on{box-shadow:0 0 0 2px var(--ink)}
 .inkz{display:flex;gap:6px}.inkz button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:18px;font-weight:700;line-height:1;padding:0;cursor:pointer}
-.inktools{display:grid!important;grid-template-columns:repeat(4,1fr)}.inktools button{padding:8px 2px!important;font-size:12px!important;gap:4px!important}
+.inktools{display:grid!important;grid-template-columns:repeat(5,1fr)}.inktools button{padding:8px 2px!important;font-size:12px!important;gap:4px!important}
 
 .inkz .inkbin{color:var(--muted)}.inkz .inkbin svg{width:16px;height:16px}.inkz .inkbin.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .inkerase{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.inkerase .btn{font-size:12.5px}
@@ -1181,6 +1181,13 @@ html[dir="rtl"] svg:has(> path[d="M9 5l7 7-7 7"]):not(.maphead svg):not(.backlin
 .inktools button{flex-direction:column!important;gap:0!important;line-height:1.1}
 .inkex{font-family:Amiri,var(--f-ar),serif;font-size:22px;line-height:1.5;height:32px;margin-bottom:2px;display:flex;align-items:center;gap:1px}.inkex i{font-style:normal;font-family:var(--f-ui,system-ui);font-size:13px;color:#e5394a;margin:0 2px}
 .inktools button.on .inkex i{color:inherit}
+
+.rcu{text-decoration:underline;text-decoration-color:color-mix(in srgb,#e5394a 75%,transparent);text-decoration-thickness:2px;text-underline-offset:8px;background:color-mix(in srgb,#e5394a 10%,transparent);border-radius:6px}
+.rcwchip{position:absolute;top:6px;inset-inline-end:6px;z-index:4;display:flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,#e5394a 45%,var(--line));background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(6px);color:#e5394a;border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.rcwchip svg{width:14px;height:14px}
+body.qzen .rcwchip{display:none}
+.rcwl{display:flex;flex-direction:column;gap:6px}.rcwr{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer;text-align:start}
+.rcwr b{font-size:21px;font-weight:400;flex:1}.rcwr .rcwn{color:#e5394a;font-weight:700;font-size:12px}
+.inkex u{text-decoration-color:#e5394a;text-decoration-thickness:2px;text-underline-offset:5px;font-size:17px}
 </style>
 </head>
 <body>
@@ -3705,7 +3712,7 @@ function renderQuran(){const el=document.getElementById("v-quran");if(!el) retur
       /* the Warsh text is numbered the Warsh way, the phonetics and meanings the Hafs way: join the Hafs ayahs that make each Warsh ayah */
       if(A.__w){const m=WMAP[s];if(!m){if(WMAP[s]===undefined){WMAP[s]=0;ensureWMap(s).then(x=>{WMAP[s]=x||0;renderQuran();}).catch(()=>{WMAP[s]=0;});}T=[];PH=[];}
         else{const T2=[],P2=[];m.forEach((w,h)=>{T2[w-1]=(T2[w-1]?T2[w-1]+" ":"")+((T||[])[h]||"");P2[w-1]=(P2[w-1]?P2[w-1]+" ":"")+(PH[h]||"");});T=T2;PH=P2;}}
-      body=head+(noAr()?"":basm)+`<div class="qlist${noAr()?" noar":""}">${A.map((t,i)=>`<div class="qrow"><div class="qread ar" style="font-size:${q.fs}px"><span class="qa" id="qa-${s}-${i+1}" data-s="${s}" data-a="${i+1}" data-k="${s}:${i+1}">${stripBasm(s,t)} <span class="qnum">${arDigits(i+1)}</span></span></div>${(q.ph||noAr())&&PH[i]?`<div class="qph notr" dir="ltr">${esc(PH[i])}</div>`:""}${q.tr?`<div class="qtr notr" dir="ltr"><b class="num">${i+1}</b> ${esc((T||[])[i]||"")}</div>`:""}</div>`).join("")}</div>`;}
+      body=head+(noAr()?"":basm)+`<div class="qlist${noAr()?" noar":""}">${A.map((t,i)=>`<div class="qrow"><div class="qread ar" style="font-size:${q.fs}px"><span class="qa" id="qa-${s}-${i+1}" data-s="${s}" data-a="${i+1}" data-k="${s}:${i+1}">${rcUnder(s,i+1,stripBasm(s,t))} <span class="qnum">${arDigits(i+1)}</span></span></div>${(q.ph||noAr())&&PH[i]?`<div class="qph notr" dir="ltr">${esc(PH[i])}</div>`:""}${q.tr?`<div class="qtr notr" dir="ltr"><b class="num">${i+1}</b> ${esc((T||[])[i]||"")}</div>`:""}</div>`).join("")}</div>`;}
     else body=head+basm+`<div class="qread ar" style="font-size:${q.fs}px">${A.map((t,i)=>`<span class="qa${qrHasBm(s,i+1)?" bm":""}" id="qa-${s}-${i+1}" data-s="${s}" data-a="${i+1}" data-k="${s}:${i+1}">${stripBasm(s,t)} <span class="qnum">${arDigits(i+1)}</span></span>`).join(" ")}</div>`;
     body+=`<div class="row between qfoot">${s>1?`<button class="btn sm ghost" data-act="qgo" data-s="${s-1}" data-a="1">${CHLf} ${sName(s-1)}</button>`:"<span></span>"}${s<114?`<button class="btn sm ghost" data-act="qgo" data-s="${s+1}" data-a="1">${sName(s+1)} ${CHRf}</button>`:"<span></span>"}</div>`;}
   el.innerHTML=qBarHTML(s,juzOf(OFF[s]),0)+`<div class="qpage qscroll" id="qpage" dir="rtl">${body}</div>`;
@@ -3934,6 +3941,7 @@ function qrAct(act,b){const q=QR();
     case "qinkclearall":state.qink={};persist();QINK.armAll=false;closeSheet();inkPaint();toast(LANG==="ar"?"حُذفت كل العلامات":LANG==="fr"?"Toutes les marques sont effacées":"All marks erased");return true;
     case "qinkz":QINK.z=Math.max(2,Math.min(6,(QINK.z||3.2)+(+b.dataset.d)*.8));refreshSheet();return true;
     case "qinkdel":{const L=inkList().slice();L.splice(+b.dataset.i,1);inkSave(L);refreshSheet();inkPaint();return true;}
+    case "rcwatch":openSheet(rcWatchSheet());return true;
     case "qzenopt":closeSheet();qrZen(true);return true;
     case "qinkshow":state.qinkShow=!state.qinkShow;persist();inkPaint();toast(state.qinkShow?(LANG==="ar"?"علاماتي ظاهرة":LANG==="fr"?"Mes marques sont visibles":"My marks are shown"):(LANG==="ar"?"علاماتي مخفية":LANG==="fr"?"Mes marques sont cachées":"My marks are hidden"));return true;
     case "qinkedit":closeSheet();QINK.edit=true;state.qinkShow=true;inkBar();inkPaint();document.body.classList.add("qinking");return true;
@@ -4281,6 +4289,14 @@ function qPageHTML(){const q=QR(),d=QPG.d,n=QPG.n||q.page||1,m=qMus();const s=d?
   ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{if(t){clearTimeout(t);t=null;}},{passive:true}));
   document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#qpage")) e.preventDefault();});})();
 
+
+/* words you often miss when reciting from memory (state.rcStats) */
+function rcWords(s,a){const o=state.rcStats&&state.rcStats[s+":"+a];return o&&o.w?o.w:null;}
+function rcUnder(s,a,t){const W2=rcWords(s,a);if(!W2||state.rcUnder===false) return t;return String(t).split(/(\s+)/).map(p=>/\S/.test(p)&&W2[arNorm(p)]?`<span class="rcu" title="${W2[arNorm(p)]}">${p}</span>`:p).join("");}
+function rcPageWords(){const d=QPG.d;const ays=(d&&d.ays)||[];const out=[];ays.forEach(([s,a])=>{const W2=rcWords(s,a);if(W2) Object.keys(W2).forEach(k=>out.push({s,a,w:k,n:W2[k]}));});return out.sort((x,y)=>y.n-x.n);}
+function rcWatchSheet(){return ()=>{const L=rcPageWords();return `<div class="sh-head"><div><div class="eyebrow">${LANG==="ar"?"من تسميعك":LANG==="fr"?"De vos récitations":"From your recitations"}</div><h2 style="font-size:20px">${LANG==="ar"?"كلمات تخطئ فيها في هذه الصفحة":LANG==="fr"?"Mots où vous vous trompez sur cette page":"Words you miss on this page"}</h2></div>${closeBtn}</div>
+  <div class="rcwl">${L.map(x=>`<button class="rcwr" data-act="qgo" data-s="${x.s}" data-a="${x.a}"><b class="ar">${esc(x.w)}</b><span class="num muted">${sName(x.s)} ${x.a}</span><span class="rcwn num">×${x.n}</span></button>`).join("")}</div>
+  <div class="muted" style="font-size:12px;margin-top:10px">${LANG==="ar"?"على صفحة المصحف لا يعرف التطبيق مكان الكلمة بالضبط: علّمها بالقلم واختر «كلمة». في وضع التمرير تظهر هذه الكلمات مسطّرة تلقائيًا.":LANG==="fr"?"Sur la page du mushaf, l'app ne sait pas où est le mot exactement : marquez-le au crayon avec « Mot ». En vue défilante, ces mots sont soulignés automatiquement.":"On the mushaf page the app can't know exactly where a word is: mark it with the pencil and choose Word. In scroll view, these words are underlined automatically."}</div>`;};}
 /* ---------- my mistake marks on the mushaf page (like circling in a real book) ---------- */
 const QINK={edit:false,tool:"h",zoom:null};
 function inkKey(){return qMus()+":"+(QPG.n||QR().page||1);}
@@ -4295,7 +4311,7 @@ function inkPixels(){const t=inkTarget();if(!t||t.tagName!=="IMG"||!t.naturalWid
     let transp=0,lum=[];for(let i=0;i<4000;i++){const j=(Math.floor(Math.random()*w*h))*4;if(d[j+3]<200) transp++;lum.push(.3*d[j]+.59*d[j+1]+.11*d[j+2]);}
     lum.sort((a,b)=>a-b);const bg=lum[Math.floor(lum.length/2)];const useA=transp>400;
     const ink=new Uint8Array(w*h),lev=new Uint8Array(w*h);for(let i=0,j=0;i<w*h;i++,j+=4){const v=useA?d[j+3]:Math.min(255,Math.abs(.3*d[j]+.59*d[j+1]+.11*d[j+2]-bg)*1.6);lev[i]=v;ink[i]=v>70?1:0;}
-    for(const o in INKPX) delete INKPX[o];return INKPX[k]={w,h,ink,lev};}catch(e){return null;}}
+    for(const o in INKPX) delete INKPX[o];return INKPX[k]={w,h,ink,lev,useA};}catch(e){return null;}}
 function inkSnap(t,fx,fy){const P=inkPixels();const dflt=t==="x"?{k:.006}:t==="l"?{rx:.012,ry:.012*0.6}:{rx:.01};if(!P) return Object.assign({x:fx,y:fy},dflt);
   const {w,h,ink}=P,X0=Math.round(fx*w),Y0=Math.round(fy*h),at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&ink[y*w+x];
   /* the line band around the tap */
@@ -4312,7 +4328,15 @@ function inkSnap(t,fx,fy){const P=inkPixels();const dflt=t==="x"?{k:.006}:t==="l
   /* full height of the line (with its harakat), measured on the wide window so the whole line lines up */
   let ft=my,fb=my,ms=0;for(let y=my-1;y>my-maxH;y--){if(cntW(y)){ft=y;ms=0;}else if(++ms>gap) break;}ms=0;for(let y=my+1;y<my+maxH;y++){if(cntW(y)){fb=y;ms=0;}else if(++ms>gap) break;}
   ft=Math.max(ft,ct-Math.round(bodyH*.95));fb=Math.min(fb,cb+Math.round(bodyH*.4));
-  if(t==="x"){const k=Math.max(w*.0045,Math.min(w*.009,bodyH*.32));return {x:fx,y:my/h,k:k/w};}
+  if(t==="x"){const k=Math.max(w*.0045,Math.min(w*.009,bodyH*.32));
+    const colInk=x=>{for(let y=ct;y<=cb;y++) if(at(x,y)) return true;return false;};const gmin=Math.max(3,Math.round(bodyH*.3));let best=null,bd=1e9;
+    for(let x=X0-Math.round(w*.05);x<=X0+Math.round(w*.05);x++){if(colInk(x)) continue;let e=x;while(e<w&&!colInk(e)&&e-x<w*.08) e++;if(e-x>=gmin){const c=(x+e-1)/2,dd=Math.abs(c-X0);if(dd<bd){bd=dd;best=c;}}x=e;}
+    return {x:(best!=null?best:X0)/w,y:my/h,k:k/w};}
+  if(t==="w"){/* the whole word: ink columns around the tap, stopping at a space wider than the gaps inside a word */
+    const colInk=x=>{for(let y=ft;y<=fb;y++) if(at(x,y)) return true;return false;};const gapMax=Math.max(3,Math.round(bodyH*.3));
+    let xs=X0;if(!colInk(xs)){for(let d=1;d<gapMax*2;d++){if(colInk(X0-d)){xs=X0-d;break;}if(colInk(X0+d)){xs=X0+d;break;}}}
+    let L1=xs,R1=xs,g=0;for(let x=xs-1;x>xs-w*.3;x--){if(colInk(x)){L1=x;g=0;}else if(++g>gapMax) break;}g=0;for(let x=xs+1;x<xs+w*.3;x++){if(colInk(x)){R1=x;g=0;}else if(++g>gapMax) break;}
+    return {x:(L1+R1)/2/w,y:(ft+fb)/2/h,rx:(R1-L1)/2/w,ry:(fb-ft)/2/h,ub:(cb+Math.max(2,bodyH*.25))/h};}
   if(t==="h"){/* nearest ink blob = the haraka */
     const R=Math.round(w*.012);let best=null,bd=1e9;for(let y=Y0-R;y<=Y0+R;y++) for(let x=X0-R;x<=X0+R;x++) if(at(x,y)){const dd=(x-X0)**2+(y-Y0)**2;if(dd<bd){bd=dd;best=[x,y];}}
     if(best){const seen=new Set(),st=[best];let x1=1e9,y1=1e9,x2=-1,y2=-1,n=0;while(st.length&&n<3000){const [x,y]=st.pop();const id=y*w+x;if(seen.has(id)||!at(x,y)) continue;seen.add(id);n++;
@@ -4328,6 +4352,7 @@ const INK_SW=["#e5394a","accent","#f2a93b","#3bb78f","#4a90e2","#9b6bdf"];
 function inkCols(){const v=state.qinkCol;if(v==="accent") return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||INK_RED;if(v&&/^#/.test(v)) return v;return INK_RED;}
 function inkShape(m,W,H,c){const x=m.x*W,y=m.y*H;c=c||inkCols();
   if(m.t==="x"){const k=(m.k||.006)*W;return `<path d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}" stroke="${c}" stroke-width="${Math.max(1.6,W/230)}" fill="none" stroke-linecap="round"/>`;}
+  if(m.t==="w"){const rx=(m.rx||.03)*W,ry=(m.ry||.012)*H,ub=(m.ub!=null?m.ub*H:y+ry*.6);const sw=Math.max(1.6,W/240);return `<rect x="${x-rx-2}" y="${y-ry}" width="${2*rx+4}" height="${2*ry}" rx="${Math.min(rx,ry)*.35}" fill="${c}" fill-opacity=".16"/><path d="M${x-rx} ${ub}L${x+rx} ${ub}" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" fill="none"/>`;}
   if(m.t==="l"){const rx=(m.rx||.012)*W,ry=(m.ry||.012)*H;const rr=Math.min(rx,ry)*.45;return `<rect x="${x-rx}" y="${y-ry}" width="${2*rx}" height="${2*ry}" rx="${rr}" fill="${c}" fill-opacity=".32" stroke="${c}" stroke-opacity=".55" stroke-width="${Math.max(.8,W/700)}"/>`;}
   return `<circle cx="${x}" cy="${y}" r="${(m.rx||.01)*W}" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="${Math.max(1.3,W/330)}"/>`;}
 function inkBtn(){const L=inkList(),on=!!state.qinkShow;return `<button class="iconbtn qinkbtn${on?" on":""}" data-act="qinkmenu" aria-label="My mistake marks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 013 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg>${!on&&L.length?`<i class="num">${L.length}</i>`:""}</button>`;}
@@ -4356,10 +4381,10 @@ function inkBar(){let b=document.getElementById("qinkbar");if(b) b.remove();retu
 function inkZoomSheet(){return ()=>{const z=QINK.zoom;if(!z) return "";const t=inkTarget();const tr=t.getBoundingClientRect();const Wd=tr.width,Hd=tr.height,Z=QINK.z||3.2;
   const BW=Math.min(innerWidth-40,420),BH=Math.round(BW*.62);const ox=z.x*Wd*Z-BW/2,oy=z.y*Hd*Z-BH/2;z.geo={Wd,Hd,Z,BW,BH,ox,oy};
   const img=t.tagName==="IMG"?t.src:"";const col=inkCols();const L=inkList();
-  const marks=L.map((m,i)=>{const px=m.x*Wd*Z-ox,py=m.y*Hd*Z-oy;if(px<-60||py<-60||px>BW+60||py>BH+60) return "";const sx=Wd*Z/BW,sy=Hd*Z/BH;return inkShape({t:m.t,x:px/BW,y:py/BH,rx:m.rx&&m.rx*sx,ry:m.ry&&m.ry*sy,k:m.k&&m.k*sx},BW,BH,col);}).join("");
+  const marks=L.map((m,i)=>{const px=m.x*Wd*Z-ox,py=m.y*Hd*Z-oy;if(px<-60||py<-60||px>BW+60||py>BH+60) return "";const sx=Wd*Z/BW,sy=Hd*Z/BH;return inkShape({t:m.t,x:px/BW,y:py/BH,rx:m.rx&&m.rx*sx,ry:m.ry&&m.ry*sy,k:m.k&&m.k*sx,ub:m.ub!=null?(m.ub*Hd*Z-oy)/BH:null},BW,BH,col);}).join("");
   const tool=(k,l,ic)=>`<button class="${QINK.tool===k?"on":""}" data-act="qinktool" data-v="${k}">${ic}<span>${l}</span></button>`;
   return `<div class="sh-head"><div><h2 style="font-size:20px">${LANG==="ar"?"ضع علامة":LANG==="fr"?"Placer une marque":"Place a mark"}</h2></div>${closeBtn}</div>
-   <div class="seg full inktools">${tool("h",LANG==="ar"?"حركة":LANG==="fr"?"Haraka":"Haraka",'<span class="inkex ar">\u0640\u064F\u0640</span>')}${tool("l",LANG==="ar"?"حرف":LANG==="fr"?"Lettre":"Letter",'<span class="inkex ar">ع</span>')}${tool("x",LANG==="ar"?"زيادة":LANG==="fr"?"Ajout":"Extra",'<span class="inkex ar">ب<i>×</i>ت</span>')}${tool("e",LANG==="ar"?"ممحاة":LANG==="fr"?"Gomme":"Eraser",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3a1.5 1.5 0 010 2.1L11 18H7l-3-3a1.5 1.5 0 010-2.1l10.4-8.4a1.5 1.5 0 012.1 0z"/><path d="M9 9.5l5.5 5.5M11 18h9"/></svg>')}</div>
+   <div class="seg full inktools">${tool("h",LANG==="ar"?"حركة":LANG==="fr"?"Haraka":"Haraka",'<span class="inkex ar">\u0640\u064F\u0640</span>')}${tool("l",LANG==="ar"?"حرف":LANG==="fr"?"Lettre":"Letter",'<span class="inkex ar">ع</span>')}${tool("w",LANG==="ar"?"كلمة":LANG==="fr"?"Mot":"Word",'<span class="inkex ar"><u>كلمة</u></span>')}${tool("x",LANG==="ar"?"زيادة":LANG==="fr"?"Ajout":"Extra",'<span class="inkex ar">ب<i>×</i>ت</span>')}${tool("e",LANG==="ar"?"ممحاة":LANG==="fr"?"Gomme":"Eraser",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3a1.5 1.5 0 010 2.1L11 18H7l-3-3a1.5 1.5 0 010-2.1l10.4-8.4a1.5 1.5 0 012.1 0z"/><path d="M9 9.5l5.5 5.5M11 18h9"/></svg>')}</div>
    <div class="inkzoom${img?"":" txt"}" id="inkzoom" style="width:${BW}px;height:${BH}px;${img?`background-image:url('${img}');background-size:${Wd*Z}px ${Hd*Z}px;background-position:${-ox}px ${-oy}px`:""}"><svg viewBox="0 0 ${BW} ${BH}">${marks}</svg></div>
    <div class="inkfoot"><div class="inksw">${INK_SW.map(c=>`<button class="${(state.qinkCol||INK_SW[0])===c?"on":""}" data-act="qinkcol" data-v="${c}" style="--c:${c==="accent"?"var(--accent)":c}" aria-label="Colour"></button>`).join("")}</div>
     <div class="inkz"><button data-act="qinkz" data-d="-1" aria-label="Zoom out">−</button><button data-act="qinkz" data-d="1" aria-label="Zoom in">+</button><button class="inkbin${QINK.armErase?" on":""}" data-act="qinkerase" aria-label="Erase everything"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div>
@@ -4368,7 +4393,9 @@ function inkZoomSheet(){return ()=>{const z=QINK.zoom;if(!z) return "";const t=i
 document.addEventListener("click",e=>{const zb=e.target.closest&&e.target.closest("#inkzoom");if(!zb||!QINK.zoom||e.target.closest(".inkdel")) return;const g=QINK.zoom.geo;const r=zb.getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;
   const fx=(px+g.ox)/(g.Wd*g.Z),fy=(py+g.oy)/(g.Hd*g.Z);const L=inkList().slice();
   let hit=-1,hd=1e9;L.forEach((m,i)=>{const dx=Math.abs(m.x-fx)*g.Wd*g.Z,dy=Math.abs(m.y-fy)*g.Hd*g.Z;const ex=Math.max(14,(m.rx||m.k||.01)*g.Wd*g.Z+8),ey=m.t==="l"?Math.max(14,(m.ry||.01)*g.Hd*g.Z+8):ex;if(dx<=ex&&dy<=ey){const d=dx+dy;if(d<hd){hd=d;hit=i;}}});
-  if(QINK.tool==="e"){if(hit<0) return;L.splice(hit,1);}else{const g2=inkSnap(QINK.tool,fx,fy);const o={t:QINK.tool};for(const k2 in g2) if(g2[k2]!=null) o[k2]=+(+g2[k2]).toFixed(5);L.push(o);try{navigator.vibrate&&navigator.vibrate(10);}catch(x){}}
+  if(QINK.tool==="e"){if(hit<0) return;L.splice(hit,1);}else{const g2=inkSnap(QINK.tool,fx,fy);
+    const dup=L.some(m=>m.t===QINK.tool&&Math.abs(m.x-g2.x)<Math.max(.006,(m.t==="w"||m.t==="l"?(m.rx||0)*.8:0))&&Math.abs(m.y-g2.y)<.008);
+    if(dup){toast(LANG==="ar"?"هذه العلامة موجودة":LANG==="fr"?"Déjà marqué ici":"Already marked here");return;}const o={t:QINK.tool};for(const k2 in g2) if(g2[k2]!=null) o[k2]=+(+g2[k2]).toFixed(5);L.push(o);try{navigator.vibrate&&navigator.vibrate(10);}catch(x){}}
   inkSave(L);refreshSheet();inkPaint();});
 document.addEventListener("click",e=>{if(!QINK.edit||sheetFn) return;const pg=document.getElementById("qpage");if(!pg||!pg.contains(e.target)||e.target.closest(".qinkfab")) return;const t=inkTarget();const r=t.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||y<0||x>1||y>1) return;e.stopPropagation();e.preventDefault();QINK.zoom={x,y};openSheet(inkZoomSheet());},true);
@@ -4392,11 +4419,11 @@ const BMSHAPE={};
 function bmShape(pos,col){const t=inkTarget();if(!t) return null;const P=inkPixels();if(!P){if(t.tagName==="IMG"&&(!t.complete||!t.naturalWidth)){inkRetry();return undefined;}return null;}const key=t.src+"|"+pos.x.toFixed(4)+"|"+pos.y.toFixed(4)+"|"+col;if(BMSHAPE[key]!==undefined) return BMSHAPE[key];if(t.tagName==="IMG"&&(!t.complete||!t.naturalWidth)){inkRetry();return undefined;}
   const {w,h,ink}=P,at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&ink[y*w+x];const X0=Math.round(pos.x*w),Y0=Math.round(pos.y*h);
   /* the marker's frame = the biggest piece of ink around the tap (the digits are smaller pieces inside it) */
-  const R=Math.round(w*.03),lim=Math.round(w*.06),seen=new Uint8Array(w*h);let x1=0,y1=0,x2=-1,y2=-1,bestA=0;
+  const R=Math.round(w*.03),lim=Math.round(w*.06),seen=new Uint8Array(w*h);let x1=0,y1=0,x2=-1,y2=-1,bestA=0,seed=null;
   const flood=(sx,sy)=>{let a1=1e9,b1=1e9,a2=-1,b2=-1,n=0;const st=[[sx,sy]];
     while(st.length&&n<40000){const [x,y]=st.pop();if(Math.abs(x-X0)>lim||Math.abs(y-Y0)>lim*1.4) continue;const id=y*w+x;if(seen[id]||!at(x,y)) continue;seen[id]=1;n++;if(x<a1)a1=x;if(x>a2)a2=x;if(y<b1)b1=y;if(y>b2)b2=y;
       for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) if(dx||dy) st.push([x+dx,y+dy]);}
-    const A=(a2-a1+1)*(b2-b1+1);if(n&&A>bestA&&(a2-a1+1)<=w*.09&&(b2-b1+1)<=w*.14){bestA=A;x1=a1;y1=b1;x2=a2;y2=b2;}};
+    const A=(a2-a1+1)*(b2-b1+1);if(n&&A>bestA&&(a2-a1+1)<=w*.09&&(b2-b1+1)<=w*.14){bestA=A;x1=a1;y1=b1;x2=a2;y2=b2;seed=[sx,sy];}};
   for(let y=Y0-R;y<=Y0+R;y+=2) for(let x=X0-R;x<=X0+R;x+=2) if(at(x,y)&&!seen[y*w+x]) flood(x,y);
   if(x2<0) return BMSHAPE[key]=null;
   const bw=x2-x1+1,bh=y2-y1+1;if(bw<w*.012||bw>w*.09||bh>w*.14) return BMSHAPE[key]=null;
@@ -4408,33 +4435,32 @@ function bmShape(pos,col){const t=inkTarget();if(!t) return null;const P=inkPixe
   for(let y=1;y<=bh;y++) for(let x=1;x<=bw;x++){const id=y*W2+x;if(out[id]||lab[id]||inkB(x,y)) continue;L++;let c=0,sx=0,sy=0,rx1=1e9,ry1=1e9,rx2=-1,ry2=-1;const q2=[[x,y]];lab[id]=L;
     while(q2.length){const [a,b]=q2.pop();c++;sx+=a;sy+=b;if(a<rx1)rx1=a;if(a>rx2)rx2=a;if(b<ry1)ry1=b;if(b>ry2)ry2=b;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=a+dx,ny=b+dy;if(nx<1||ny<1||nx>bw||ny>bh) return;const j=ny*W2+nx;if(out[j]||lab[j]||inkB(nx,ny)) return;lab[j]=L;q2.push([nx,ny]);});}
     regs.push({L,c,cx:sx/c,cy:sy/c,rx1,ry1,rx2,ry2});}
-  if(!regs.length) return BMSHAPE[key]=null;
+  /* the frame's own ink (for markers drawn as a solid shape) */
+  const fm=new Uint8Array(W2*H2);let fn=0;{const st=[seed];while(st.length){const [x,y]=st.pop();const bx=x-x1+1,by=y-y1+1;if(bx<1||by<1||bx>bw||by>bh) continue;const id=by*W2+bx;if(fm[id]||!at(x,y)) continue;fm[id]=1;fn++;for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) if(dx||dy) st.push([x+dx,y+dy]);}}
   /* the number sits in the biggest region near the middle: leave it (and the holes of its digits) uncoloured */
   const cxm=W2/2,cym=H2/2,ba=(r)=>(r.rx2-r.rx1+1)*(r.ry2-r.ry1+1);const mid=regs.filter(r=>r.rx1<=cxm&&r.rx2>=cxm&&r.ry1<=cym&&r.ry2>=cym&&ba(r)>=bw*bh*.12).sort((a,b)=>ba(a)-ba(b))[0];
   const keep=regs.filter(r=>r!==mid&&!(mid&&r.rx1>=mid.rx1&&r.rx2<=mid.rx2&&r.ry1>=mid.ry1&&r.ry2<=mid.ry2)&&r.c>=3).map(r=>r.L);
-  if(!keep.length) return BMSHAPE[key]=null;const ks=new Set(keep);
-  const lev=P.lev;const cv0=document.createElement("canvas");cv0.width=bw;cv0.height=bh;const g0=cv0.getContext("2d");const im=g0.createImageData(bw,bh);
-  const tmp=document.createElement("canvas").getContext("2d");tmp.fillStyle=col;const hex=tmp.fillStyle;let r=229,gg=57,bb=74;if(/^#[0-9a-f]{6}$/i.test(hex)){r=parseInt(hex.slice(1,3),16);gg=parseInt(hex.slice(3,5),16);bb=parseInt(hex.slice(5,7),16);}
-  /* full colour inside, and a soft edge on the stroke's anti-aliased pixels so the border stays smooth */
-  const inK=(x,y)=>x>=1&&y>=1&&x<=bw&&y<=bh&&ks.has(lab[y*W2+x]);
-  for(let y=1;y<=bh;y++) for(let x=1;x<=bw;x++){const o=((y-1)*bw+(x-1))*4;let al=0;
-    if(inK(x,y)) al=235;else if(inkB(x,y)){let nb=false;for(let dy=-1;dy<=1&&!nb;dy++) for(let dx=-1;dx<=1;dx++) if(inK(x+dx,y+dy)){nb=true;break;}if(nb){const lv=lev?lev[(y1+y-1)*w+(x1+x-1)]:255;al=Math.round(235*Math.max(0,1-lv/255));}}
-    if(al){im.data[o]=r;im.data[o+1]=gg;im.data[o+2]=bb;im.data[o+3]=al;}}
-  g0.putImageData(im,0,0);
-  /* draw it 4x bigger with smoothing, so it stays sharp and clean on the phone screen */
-  const S=4,cv=document.createElement("canvas");cv.width=bw*S;cv.height=bh*S;const g=cv.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";try{g.filter="blur("+(S*.35)+"px)";}catch(e){}g.drawImage(cv0,0,0,bw*S,bh*S);
-  /* cut away anything that spilled onto the number or outside the shape */
-  const mk=document.createElement("canvas");mk.width=bw*S;mk.height=bh*S;const gm=mk.getContext("2d");gm.imageSmoothingEnabled=true;gm.imageSmoothingQuality="high";
-  const mi=gm.createImageData(bw,bh);for(let y=1;y<=bh;y++) for(let x=1;x<=bw;x++){let on=inK(x,y);if(!on&&inkB(x,y)){for(let dy=-1;dy<=1&&!on;dy++) for(let dx=-1;dx<=1;dx++) if(inK(x+dx,y+dy)){on=true;break;}}if(on) mi.data[((y-1)*bw+(x-1))*4+3]=255;}
-  const mc=document.createElement("canvas");mc.width=bw;mc.height=bh;mc.getContext("2d").putImageData(mi,0,0);gm.drawImage(mc,0,0,bw*S,bh*S);
-  g.filter="none";g.globalCompositeOperation="destination-in";g.drawImage(mk,0,0);
-  return BMSHAPE[key]={url:cv.toDataURL(),x:x1/w,y:y1/h,w:bw/w,h:bh/h};}
-function bmPaint(){const pg=document.getElementById("qpage");if(!pg||!qPageMode()) return;let sv=pg.querySelector(".qbmk");const t=inkTarget();const q=QR(),n=QPG.n||q.page||1,m=qMus(),w=W();
+  const ks=new Set(keep);const kArea=regs.filter(r=>ks.has(r.L)).reduce((a,r)=>a+r.c,0);
+  /* solid marker (white shape, no empty parts to fill): colour the shape itself, keep the number as it is */
+  const solid=kArea<fn*.15;if(solid&&fn<20) return BMSHAPE[key]=null;
+  /* a mask of the parts to colour; the colour itself is drawn from the page picture, so it has exactly the page's sharpness */
+  const inK=(x,y)=>x>=1&&y>=1&&x<=bw&&y<=bh&&(solid?fm[y*W2+x]===1:ks.has(lab[y*W2+x]));
+  const D=solid?1:2,mc=document.createElement("canvas");mc.width=bw;mc.height=bh;const gm=mc.getContext("2d");const mi=gm.createImageData(bw,bh);
+  for(let y=1;y<=bh;y++) for(let x=1;x<=bw;x++){let on=inK(x,y);if(!on){for(let dy=-D;dy<=D&&!on;dy++) for(let dx=-D;dx<=D;dx++){if(inK(x+dx,y+dy)){on=solid?true:inkB(x,y)||!out[y*W2+x];break;}}}
+    if(on){const o=((y-1)*bw+(x-1))*4;mi.data[o]=mi.data[o+1]=mi.data[o+2]=255;mi.data[o+3]=255;}}
+  gm.putImageData(mi,0,0);
+  return BMSHAPE[key]={mask:mc.toDataURL(),solid,redraw:!!P.useA,x:x1/w,y:y1/h,w:bw/w,h:bh/h};}
+function bmPaint(){const pg=document.getElementById("qpage");if(!pg||!qPageMode()) return;{let ch=pg.querySelector(".rcwchip");const n2=rcPageWords().length;if(n2){if(!ch){ch=document.createElement("button");ch.className="rcwchip";ch.dataset.act="rcwatch";pg.appendChild(ch);}ch.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16"/><path d="M7 16l4-11 4 11M8.5 12h5"/></svg><span class="num">${n2}</span>`;}else if(ch) ch.remove();}let sv=pg.querySelector(".qbmk");const t=inkTarget();const q=QR(),n=QPG.n||q.page||1,m=qMus(),w=W();
   const L=q.bms.filter(x=>x.pos&&x.p===n&&x.m===m).map(x=>({pos:x.pos,col:x.col}));if(w.pos&&w.p===n&&w.pm===m) L.push({pos:w.pos,col:w.col});if(QBM.pos&&sheetFn) L.push({pos:QBM.pos,col:QBM.col});
   if(!t||!L.length){if(sv) sv.remove();return;}const lb=inkBox(pg,t),W2=lb.w,H2=lb.h;if(!W2){inkRetry();return;}
   if(!sv){sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("class","qink qbmk");pg.appendChild(sv);}
   sv.style.left=lb.x+"px";sv.style.top=lb.y+"px";sv.style.width=W2+"px";sv.style.height=H2+"px";sv.setAttribute("viewBox",`0 0 ${W2} ${H2}`);
-  sv.innerHTML=L.map(o=>{const c=bmColor(o.col);const sh=bmShape(o.pos,c);if(sh===undefined) return "";if(sh) return `<image href="${sh.url}" x="${sh.x*W2}" y="${sh.y*H2}" width="${sh.w*W2}" height="${sh.h*H2}" preserveAspectRatio="none" style="image-rendering:auto"/>`;
+  const src=t.tagName==="IMG"?t.src:"",blend=t.tagName==="IMG"?getComputedStyle(t).mixBlendMode:"normal";
+  sv.innerHTML=L.map((o,i)=>{const c=bmColor(o.col);const sh=bmShape(o.pos,"x");if(sh===undefined) return "";if(sh){const X=sh.x*W2,Y=sh.y*H2,BW=sh.w*W2,BH=sh.h*H2,id="bk"+i;
+      const defs=`<defs><mask id="${id}m" maskUnits="userSpaceOnUse" x="${X}" y="${Y}" width="${BW}" height="${BH}"><image href="${sh.mask}" x="${X}" y="${Y}" width="${BW}" height="${BH}" preserveAspectRatio="none"/></mask><clipPath id="${id}c"><rect x="${X}" y="${Y}" width="${BW}" height="${BH}"/></clipPath>
+        <filter id="${id}f" filterUnits="userSpaceOnUse" x="${X}" y="${Y}" width="${BW}" height="${BH}" color-interpolation-filters="sRGB"><feFlood flood-color="${c}"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>`;
+      if(sh.solid) return defs+`<image href="${src}" x="0" y="0" width="${W2}" height="${H2}" preserveAspectRatio="none" clip-path="url(#${id}c)" mask="url(#${id}m)" filter="url(#${id}f)" opacity=".96"/>`;
+      return defs+`<g clip-path="url(#${id}c)"><rect x="${X}" y="${Y}" width="${BW}" height="${BH}" fill="${c}" fill-opacity=".92" mask="url(#${id}m)"/>${sh.redraw?`<image href="${src}" x="0" y="0" width="${W2}" height="${H2}" preserveAspectRatio="none" style="mix-blend-mode:${blend}"/>`:""}</g>`;}
     const x=o.pos.x*W2,y=o.pos.y*H2,r=o.pos.r*W2;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity=".32" stroke="${c}" stroke-width="${Math.max(1.6,W2/260)}"/>`;}).join("");}
 document.addEventListener("click",e=>{if(!QBM.pick) return;const pg=document.getElementById("qpage");if(!pg||!pg.contains(e.target)) return;const t=inkTarget();if(!t) return;const r=t.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||y<0||x>1||y>1) return;e.stopPropagation();e.preventDefault();QBM.pick=false;bmHint();
