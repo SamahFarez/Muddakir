@@ -245,9 +245,34 @@ public class SideBubblePlugin extends Plugin {
     @PluginMethod
     public void immersive(PluginCall call) {
         final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        final String color = call.getString("color", "");
         getActivity().runOnUiThread(() -> {
             try {
                 Window w = getActivity().getWindow();
+                /* the area behind the hidden bars takes the app background instead of white */
+                if (color != null && color.startsWith("#")) {
+                    try {
+                        int cc = android.graphics.Color.parseColor(color);
+                        w.getDecorView().setBackgroundColor(cc);
+                        android.view.View root = w.getDecorView().getRootView();
+                        if (root != null) root.setBackgroundColor(cc);
+                        if (getBridge() != null && getBridge().getWebView() != null) {
+                            getBridge().getWebView().setBackgroundColor(cc);
+                            android.view.ViewParent par = getBridge().getWebView().getParent();
+                            if (par instanceof android.view.View) ((android.view.View) par).setBackgroundColor(cc);
+                        }
+                        if (android.os.Build.VERSION.SDK_INT < 35) {
+                            w.setStatusBarColor(cc);
+                            w.setNavigationBarColor(cc);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (android.os.Build.VERSION.SDK_INT >= 28) {
+                    android.view.WindowManager.LayoutParams lp = w.getAttributes();
+                    lp.layoutInDisplayCutoutMode = on ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+                    w.setAttributes(lp);
+                }
                 WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
                 if (on) {
                     c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
@@ -290,6 +315,63 @@ public class SideBubblePlugin extends Plugin {
     public void showLater(PluginCall call) {
         int delay = call.getInt("delay", 10);
         Scheduler.scheduleOnce(getContext(), call.getString("text", ""), call.getString("sub", ""), delay);
+        call.resolve();
+    }
+
+    /** Plain HTTP GET done by the phone (no browser CORS limits), used for mosque prayer times (Mawaqit). */
+    @PluginMethod
+    public void httpGet(final PluginCall call) {
+        final String url = call.getString("url", "");
+        if (url == null || !url.startsWith("https://")) {
+            call.reject("bad url");
+            return;
+        }
+        new Thread(() -> {
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(12000);
+                c.setReadTimeout(20000);
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Muddakir");
+                c.setRequestProperty("Accept", "*/*");
+                int code = c.getResponseCode();
+                java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                StringBuilder sb = new StringBuilder();
+                if (in != null) {
+                    java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(in, "UTF-8"));
+                    char[] buf = new char[8192];
+                    int n;
+                    while ((n = r.read(buf)) > 0) sb.append(buf, 0, n);
+                    r.close();
+                }
+                JSObject o = new JSObject();
+                o.put("status", code);
+                o.put("data", sb.toString());
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("network");
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }).start();
+    }
+
+    @PluginMethod
+    public void adhanSet(PluginCall call) {
+        Scheduler.prefs(getContext()).edit().putString("adhan_json", call.getString("json", "{}")).apply();
+        Adhan.schedule(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void adhanPreview(PluginCall call) {
+        Adhan.preview(getContext(), call.getString("voice", "makkah"));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void adhanStopPreview(PluginCall call) {
+        Adhan.stopPreview();
         call.resolve();
     }
 

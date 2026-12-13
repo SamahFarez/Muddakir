@@ -49,7 +49,7 @@ public class Widgets {
 
     static void refreshAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        Class<?>[] all = {WidgetStart.class, WidgetAdhkar.class, WidgetProgress.class, WidgetTasbih.class, WidgetWird.class, WidgetListen.class, WidgetAyah.class};
+        Class<?>[] all = {WidgetStart.class, WidgetAdhkar.class, WidgetProgress.class, WidgetTasbih.class, WidgetWird.class, WidgetListen.class, WidgetAyah.class, WidgetPrayer.class};
         for (Class<?> k : all) {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
             if (ids == null || ids.length == 0) continue;

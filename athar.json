@@ -6,7 +6,7 @@
   "icon": "athar-icon.png",
   "c1": "#8A5CDB",
   "c2": "#F4A9C8",
-  "version": "2.0",
+  "version": "4.0",
   "tagline": {
     "en": "Memorize the Quran, revise it, and remember Allah",
     "fr": "Mémorisez le Coran, révisez-le et souvenez-vous d'Allah",
@@ -59,7 +59,20 @@
       "Adhkar: new Rain, wind & sky section that works like the others (tap to count): rain, after rain, heavy rain, asking for rain, thunder, wind, new crescent, the moon, eclipse; no more counters in the list of sections",
       "Similar ayahs are grouped by surah, and a new list shows every ayah of the surah that has similar ayahs, with its similar ayahs one tap away",
       "Pencil: new Word tool (light highlight and underline), the X sits in the middle of the space, and a mark can't be added twice at the same place; words you often miss when reciting from memory are underlined in scroll view and listed on the mushaf page",
-      "While your marks are shown: tap to add a mark, double tap for full screen, hold for the ayah window, swipe to turn the page; no dotted border; marks no longer jump when you turn the page"
+      "While your marks are shown: tap to add a mark, double tap for full screen, hold for the ayah window, swipe to turn the page; no dotted border; marks no longer jump when you turn the page",
+      "Prayer times from the nearest mosque (Mawaqit), followed wherever you are and checked when you open the app; where there is no mosque on Mawaqit (Algeria, for example), the official method of your country is used",
+      "My questions and reflections is now a page, with a Search on Google button for each question",
+      "Weather icon in the header (with the temperature) opens the rain and sky adhkar; the rain card left the home page",
+      "Mushaf pages: the yellow paper is removed, the colours stay, on your app background",
+      "Light mode: soft drifting clouds and a cute sun; the heart and the hero use your theme colours, no yellow",
+      "Marks: word highlight covers the whole word, colours from your theme; the coloured wird marker no longer flickers in full screen or with the pencil",
+      "Notifications disappear at once when deleted; Arabic: the enter arrows point left",
+      "New app icon: the gradient calligraphy with a star on a light background",
+      "Arabic: same font as Android everywhere (also on the website), and every arrow points the reading way",
+      "Guided tour: step-by-step tips on every part of the app (also in Settings)",
+      "New daily wird pop-up: Let's read, Yes I read it, or Remind me later",
+      "Simpler welcome: two levels only, updated tips and a new heart",
+      "A cleaner sun in light mode, and equal tabs in My questions"
     ],
     "fr": [
       "Page des prières : compte à rebours, notifications d'adhan, boussole de la qibla, mosquée la plus proche et horaires de la semaine",
@@ -102,7 +115,20 @@
       "Adhkar : nouvelle section Pluie, vent et ciel qui marche comme les autres (touchez pour compter) : pluie, après la pluie, forte pluie, demande de pluie, tonnerre, vent, nouveau croissant, la lune, éclipse ; plus de compteurs dans la liste des sections",
       "Les versets semblables sont groupés par sourate, et une nouvelle liste montre tous les versets de la sourate qui ont des semblables, à un toucher",
       "Crayon : nouvel outil Mot (surlignage léger et soulignement), le X se place au milieu de l'espace, et une marque ne peut pas être ajoutée deux fois au même endroit ; les mots où vous vous trompez en récitant de mémoire sont soulignés en vue défilante et listés sur la page du mushaf",
-      "Quand vos marques sont affichées : touchez pour ajouter une marque, double-touchez pour le plein écran, maintenez pour la fenêtre du verset, glissez pour tourner la page ; plus de bordure pointillée ; les marques ne bougent plus en tournant la page"
+      "Quand vos marques sont affichées : touchez pour ajouter une marque, double-touchez pour le plein écran, maintenez pour la fenêtre du verset, glissez pour tourner la page ; plus de bordure pointillée ; les marques ne bougent plus en tournant la page",
+      "Horaires de la mosquée la plus proche (Mawaqit), qui vous suivent partout et sont vérifiés à l'ouverture ; sans mosquée sur Mawaqit (en Algérie par exemple), la méthode officielle de votre pays est utilisée",
+      "Mes questions et réflexions devient une page, avec un bouton Chercher sur Google pour chaque question",
+      "Icône météo dans l'en-tête (avec la température) qui ouvre les adhkar de la pluie et du ciel ; la carte de la pluie quitte l'accueil",
+      "Pages du mushaf : le papier jaune est retiré, les couleurs restent, sur le fond de l'app",
+      "Mode clair : nuages doux et soleil mignon ; le cœur et l'illustration prennent les couleurs du thème, sans jaune",
+      "Marques : le surlignage couvre tout le mot, couleurs du thème ; le signe coloré du wird ne clignote plus en plein écran ni avec le crayon",
+      "Les notifications disparaissent tout de suite ; en arabe, les flèches d'entrée pointent vers la gauche",
+      "Nouvelle icône : la calligraphie en dégradé avec une étoile sur fond clair",
+      "Arabe : même police qu'Android partout (aussi sur le site), et toutes les flèches suivent le sens de lecture",
+      "Visite guidée : des conseils étape par étape sur chaque partie de l'app (aussi dans les Réglages)",
+      "Nouvelle fenêtre du wird quotidien : Allons lire, Oui je l'ai lu, ou Plus tard",
+      "Accueil plus simple : deux niveaux seulement, conseils mis à jour et nouveau cœur",
+      "Un soleil plus épuré en mode clair, et des onglets égaux dans Mes questions"
     ],
     "ar": [
       "صفحة الصلاة: العد التنازلي للصلاة القادمة، وتنبيهات الأذان، وبوصلة القبلة، وأقرب مسجد، ومواقيت الأسبوع",
@@ -145,7 +171,20 @@
       "الأذكار: قسم جديد «المطر والرعد والريح والقمر» يعمل مثل غيره (اضغط للعدّ): المطر، بعده، اشتداده، الاستسقاء، الرعد، الريح، رؤية الهلال، القمر، الكسوف؛ ولا عدّادات في قائمة الأقسام",
       "المتشابهات مرتّبة حسب السورة، وقائمة جديدة تعرض كل آيات السورة التي لها متشابهات، ونظائرها بلمسة",
       "القلم: أداة «كلمة» جديدة (تظليل خفيف وخط تحتها)، وعلامة × توضع في وسط الفراغ، ولا تُضاف العلامة مرتين في المكان نفسه؛ والكلمات التي تخطئ فيها عند التسميع تُسطَّر في وضع التمرير وتُعرض في قائمة على صفحة المصحف",
-      "عند إظهار علاماتك: اضغط لإضافة علامة، واضغط مرتين لملء الشاشة، واضغط مطولًا لنافذة الآية، واسحب لتقليب الصفحة؛ بلا إطار منقّط؛ ولم تعد العلامات تتحرك عند تقليب الصفحة"
+      "عند إظهار علاماتك: اضغط لإضافة علامة، واضغط مرتين لملء الشاشة، واضغط مطولًا لنافذة الآية، واسحب لتقليب الصفحة؛ بلا إطار منقّط؛ ولم تعد العلامات تتحرك عند تقليب الصفحة",
+      "مواقيت أقرب مسجد (موقيت)، تتبعك أينما كنت وتُحدَّث عند فتح التطبيق؛ وحيث لا يوجد مسجد على موقيت (كالجزائر) تُستعمل الطريقة الرسمية لبلدك",
+      "«أسئلتي وخواطري» صارت صفحة، مع زر «ابحث في جوجل» لكل سؤال",
+      "أيقونة الطقس في الأعلى (مع درجة الحرارة) تفتح أذكار المطر والسماء؛ وخرجت بطاقة المطر من الرئيسية",
+      "صفحات المصحف: أزيل لون الورق الأصفر وبقيت الألوان، على خلفية التطبيق",
+      "الوضع الفاتح: سحب هادئة وشمس لطيفة؛ والقلب والرسم بألوان الثيم بلا أصفر",
+      "العلامات: التظليل يغطي الكلمة كلها بألوان الثيم؛ وعلامة الورد الملوّنة لم تعد تومض في ملء الشاشة أو مع القلم",
+      "الإشعارات تختفي فورًا عند حذفها؛ وفي العربية أسهم الدخول تشير إلى اليسار",
+      "أيقونة جديدة: الخط المتدرّج مع نجمة على خلفية فاتحة",
+      "العربية: نفس خط أندرويد في كل مكان (وعلى الموقع أيضًا)، وكل الأسهم في اتجاه القراءة",
+      "جولة تعريفية: إرشادات خطوة بخطوة لكل أجزاء التطبيق (وفي الإعدادات أيضًا)",
+      "نافذة جديدة للورد اليومي: هيا نقرأ، نعم قرأته، أو ذكّرني لاحقًا",
+      "ترحيب أبسط: مستويان فقط، وإرشادات محدّثة وقلب جديد",
+      "شمس أنظف في الوضع الفاتح، وتبويبات متساوية في أسئلتي"
     ]
   }
 }
