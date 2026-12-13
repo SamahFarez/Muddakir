@@ -1363,6 +1363,11 @@ html[dir="rtl"] .thand.g-swipe{animation-name:hswipe-r}@keyframes hswipe-r{0%,10
 .bkrow{display:flex;gap:10px;align-items:flex-start}.bkic{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--card2);color:var(--accent)}.bkic svg{width:18px;height:18px}
 .gsnh{font-size:11.5px;font-weight:800;color:var(--gold);margin:4px 2px 0}.gsn span{line-height:1.5}
 .gsopt .opt{flex-wrap:wrap}.gsopt .opt>.muted{flex-basis:100%;grid-column:1/-1;width:100%}.gsopt .seg button{font-size:12.5px;line-height:1.25;padding-inline:6px}
+.gsph{text-align:center;font-size:15px;line-height:1.9;color:var(--muted);padding:0 4px;font-style:italic}
+.gsph.blind .pw{filter:blur(6px);opacity:.5}.gsph.blind .pw.shown{filter:none;opacity:1}
+.gs .gw.wnow,.gs .pw.wnow{background:color-mix(in srgb,var(--accent) 26%,transparent);color:var(--ink);border-radius:8px;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 26%,transparent)}
+.gs .pw{border-radius:6px;padding:0 2px;transition:background .15s}
+.gstools .btn.on{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -3609,6 +3614,7 @@ document.addEventListener("click",e=>{
     case "mlgo":qrOpen(+b.dataset.s,+b.dataset.a);break;
     case "gsexit":{const items=Object.values(GS.miss||{}).filter(x=>x.w);if(GS.on&&items.length) mlogAdd(GS.withRec?"mem":"alone",GS.s,GS.from,Math.max(GS.from,GS.a),items);gsStop();renderListen();openSheet(endSheet(null),true);break;}
     case "gsdone":try{GS.recP&&GS.recP.stop&&GS.recP.stop();}catch(e){}break;
+    case "gsph":{const cur=L().gph!=null?L().gph:LANG!=="ar";L().gph=!cur;saveL();renderGS();break;}
     case "gsskip":if(Date.now()-(GS.skipT||0)<900) break;gsSkip();break;
     case "gsself":{const r=GS.selfR;GS.selfR=null;if(r) r(b.dataset.v==="1");break;}
     case "gshint":{GS.hint=(GS.hint||0)+1;const ws=document.querySelectorAll(".gstext .gw");ws.forEach((w,i)=>{if(i<GS.hint) w.classList.add("shown");});document.querySelector(".gstext")&&document.querySelector(".gstext").classList.add("hinted");break;}
@@ -5303,7 +5309,7 @@ function gsTxt(k){const A={
 async function gsStart(s,from,to,withRec){
   try{if(P.s) stopPlayer();}catch(e){}
   const str=GS_STR[L().gstr||"normal"];
-  Object.assign(GS,{on:true,tok:(GS.tok||0)+1,s,from,to,a:from,step:withRec?0:1,withRec,str,cnt:0,need:0,phase:"prep",res:null,hint:0,ai:L().gai!==false,prog:0,miss:{},tempo:[],msg:"",level:0,t0:Date.now()});
+  Object.assign(GS,{on:true,tok:(GS.tok||0)+1,s,from,to,a:from,phAll:null,phS:0,step:withRec?0:1,withRec,str,cnt:0,need:0,phase:"prep",res:null,hint:0,ai:L().gai!==false,prog:0,miss:{},tempo:[],msg:"",level:0,t0:Date.now()});
   go("listen");renderListen();window.scrollTo(0,0);
   if(GS.ai){try{const A=await airLoad();await A.load(p=>{GS.prog=p;gsBar();});}catch(e){GS.ai=false;GS.msg=gsTxt("noai");}}
   if(L().riw==="warsh"){try{await ensureWMap(s);}catch(e){}}
@@ -5313,6 +5319,7 @@ async function gsLoop(t){
   for(;GS.a<=GS.to&&gsAlive(t);GS.a++){
     GS.ref=null;try{if(GS.ai) GS.ref=await AIR.ref(GS.s,GS.a,L().riw);}catch(e){}
     GS.text=GS.ref&&GS.ref.text||null;if(!GS.text) GS.text=await gsAyahWords(GS.s,GS.a);GS.res=null;GS.msg="";
+    if(!GS.phAll&&GS.phS!==GS.s){GS.phS=GS.s;helpData(GS.s).then(o=>{if(o&&o.ph){GS.phAll=o.ph;renderGS();}}).catch(()=>{});}
     for(let st=GS.withRec?0:1;st<4&&gsAlive(t);st++){
       GS.step=st;GS.cnt=0;GS.hint=0;GS.res=null;
       if(st===0&&L().riw==="warsh"&&!isMQ(L().rec)&&WMAP[GS.s]&&wRange(GS.s,GS.a)[0]===0){GS.msg=LANG==="ar"?"البسملة ليست آية في ورش، ولا تسجيل لها: اقرأها بنفسك":LANG==="fr"?"En Warsh, la basmala n'est pas un verset et n'a pas d'enregistrement : récitez-la vous-même":"In Warsh the basmala is not an ayah and has no recording: recite it yourself";continue;}
@@ -5375,7 +5382,9 @@ function gsWordsHTML(){const words=GS.text||[];const blind=GS.step===2||GS.step=
   if(GS.step===3&&GS.a>GS.from) return `<div class="gslink muted">${LANG==="ar"?`من الآية ${GS.from} إلى ${GS.a}`:LANG==="fr"?`Du verset ${GS.from} au verset ${GS.a}`:`From ayah ${GS.from} to ayah ${GS.a}`}</div>${gsResHTML(true)}`;
   if(!words.length) return `<div class="muted" style="text-align:center">${AR[GS.s]} · ${GS.a}</div>`;
   const R=GS.res&&GS.res.words;
-  return `<div class="gstext ar${blind&&!R?" blind":""}">${words.map((w,i)=>{const r=R&&R[i];const cls=r?(r.jali?"bad":r.notes.length?"note":"ok"):(blind&&i<GS.hint?"shown":"");return `<span class="gw ${cls}">${esc(w)}</span>`;}).join(" ")}<span class="gsnum num">${GS.a}</span></div>`;}
+  const phOn=L().gph!=null?L().gph:LANG!=="ar",ph=phOn&&GS.phAll&&GS.phAll[GS.a-1]?String(GS.phAll[GS.a-1]).replace(/<[^>]*>/g,"").trim().split(/\s+/):null;
+  const phHTML=ph?`<div class="gsph${blind&&!R?" blind":""}" dir="ltr">${ph.map((w,i)=>`<span class="pw${blind&&i<GS.hint*ph.length/Math.max(1,words.length)?" shown":""}">${esc(w)}</span>`).join(" ")}${L().riw==="warsh"?`<small class="muted"> (Hafs)</small>`:""}</div>`:"";
+  return `<div class="gstext ar${blind&&!R?" blind":""}">${words.map((w,i)=>{const r=R&&R[i];const cls=r?(r.jali?"bad":r.notes.length?"note":"ok"):(blind&&i<GS.hint?"shown":"");return `<span class="gw ${cls}">${esc(w)}</span>`;}).join(" ")}<span class="gsnum num">${GS.a}</span></div>${phHTML}`;}
 function gsResHTML(onlyBad){const R=GS.res&&GS.res.words;if(!R) return "";const T=GS.res.ref.text||[];
   const list=R.map((w,i)=>({w,i})).filter(x=>x.w.notes.length&&(!onlyBad||x.w.jali));if(!list.length) return "";
   const row=({w,i})=>`<div class="gsn ${w.jali?"bad":"note"}"><b class="ar">${esc(T[i]||"")}</b><span>${w.notes.map(n=>esc(n.msg)).join("<br>")}</span></div>`;
@@ -5405,8 +5414,17 @@ function gsHTML(){
    <div class="card gscard"><div class="eyebrow" style="text-align:center">${title}</div>${need}${g.phase==="prep"?"":gsWordsHTML()}${g.step<3&&g.phase==="bad"?gsResHTML(false):g.phase==="good"?gsResHTML(false):""}
     ${g.msg?`<div class="muted" style="text-align:center;font-size:12.5px;margin-top:6px">${esc(g.msg)}</div>`:""}
     <div class="gsstatus">${status}</div><div class="gsacts">${acts}</div>
-   <div class="gstools">${(g.step===2||g.step===3)&&g.phase==="rec"?`<button class="btn sm ghost" data-act="gshint">${LANG==="ar"?"تلميح":LANG==="fr"?"Indice":"Hint"}</button>`:""}${g.withRec&&g.phase!=="prep"?`<button class="btn sm ghost" data-act="gsreplay">${LANG==="ar"?"أعد الاستماع":LANG==="fr"?"Réécouter":"Listen again"}</button>`:""}${g.phase!=="prep"?`<button class="btn sm ghost" data-act="gsskip">${LANG==="ar"?"تخطَّ هذه الخطوة":LANG==="fr"?"Passer cette étape":"Skip this step"}</button>`:""}</div></div>
+   <div class="gstools"><button class="btn sm ghost${(L().gph!=null?L().gph:LANG!=="ar")?" on":""}" data-act="gsph">${LANG==="ar"?"النطق":LANG==="fr"?"Phonétique":"Phonetics"}</button>${(g.step===2||g.step===3)&&g.phase==="rec"?`<button class="btn sm ghost" data-act="gshint">${LANG==="ar"?"تلميح":LANG==="fr"?"Indice":"Hint"}</button>`:""}${g.withRec&&g.phase!=="prep"?`<button class="btn sm ghost" data-act="gsreplay">${LANG==="ar"?"أعد الاستماع":LANG==="fr"?"Réécouter":"Listen again"}</button>`:""}${g.phase!=="prep"?`<button class="btn sm ghost" data-act="gsskip">${LANG==="ar"?"تخطَّ هذه الخطوة":LANG==="fr"?"Passer cette étape":"Skip this step"}</button>`:""}</div></div>
   </div>`;}
+function gsHL(){const box=document.querySelector(".gs .gstext");if(!box) return;const ws=box.querySelectorAll(".gw"),ps=document.querySelectorAll(".gs .gsph .pw");
+  const on=GS.on&&(GS.phase==="play"||GS.phase==="replay")&&!audio.paused;
+  if(!on){ws.forEach(w=>w.classList.remove("wnow"));ps.forEach(w=>w.classList.remove("wnow"));return;}
+  const sg=audio.__seg;const d=sg&&sg.len?sg.len:audio.duration;const ct=sg&&sg.len?audio.currentTime-(sg.end-sg.len):audio.currentTime;if(!d||!isFinite(d)) return;
+  const wt=[...ws].map(w=>Math.max(1,w.textContent.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640'’\-]/g,"").length));const tot=wt.reduce((x,y)=>x+y,0);
+  const lead=Math.min(.35,d*.04),pr=Math.max(0,Math.min(1,(ct-lead)/Math.max(.1,d-lead*2)));let c=0,k=0;for(;k<wt.length;k++){c+=wt[k];if(c/tot>=pr) break;}k=Math.min(k,wt.length-1);
+  ws.forEach((w,j)=>w.classList.toggle("wnow",j===k));
+  if(ps.length){const pk=ps.length===ws.length?k:Math.min(ps.length-1,Math.floor((k+.5)*ps.length/ws.length));ps.forEach((w,j)=>w.classList.toggle("wnow",j===pk));}}
+audio.addEventListener("timeupdate",()=>{if(GS.on) gsHL();});
 function renderGS(){if(!GS.on) return;if(view!=="listen") return;const V=document.getElementById("v-listen");if(!V) return;V.innerHTML=gsHTML();if(LANG!=="en") trTree(V);const m=document.getElementById("gsmic");if(m) m.style.setProperty("--lv",(GS.level||0).toFixed(2));}
 /* Mishary Alafasy removed from the app (user's choice): anyone who had him gets another voice quietly */
 (function(){try{let ch=false;const p=state.prayer||state.pr;if(p&&p.voice==="mishary"){p.voice="makkah";ch=true;}
