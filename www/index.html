@@ -3518,6 +3518,10 @@ function themePicker(){const T={"rose": ["#fbf0f4", "#060b20", "#f4a9c6", "Rose"
   return `<div class="field"><label>Theme</label><div class="themes">${Object.entries(T).map(([k,[l,d,a,n]])=>`<button class="thm${th===k?" on":""}" data-act="themepick" data-k="${k}"><i style="--l:${l};--d:${d};--a:${a}"><b></b></i>${n}</button>`).join("")}</div></div>
   <div class="field"><label>Mode</label><div class="seg full">${[["dark","Dark"],["light","Light"],["auto","Automatic"]].map(([k,n])=>`<button class="${md===k?"on":""}" data-act="skinmode" data-k="${k}">${n}</button>`).join("")}</div></div>`;}
 const MQD=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;if(MQD&&MQD.addEventListener) MQD.addEventListener("change",()=>{if(state.skinMode==="auto"){applySkin();renderAll();}});
+/* the app icon follows the theme; it changes when you leave the app, so nothing flickers while you use it */
+function iconWant(){const t=state.theme||"rose";return ["rose","blue","green","brown","graphite"].includes(t)?t:"rose";}
+function iconApply(){const sb=SB();if(!sb||!sb.setIcon) return;const w=iconWant();if((state.iconSet||"rose")===w) return;sb.setIcon({name:w}).then(()=>{state.iconSet=w;saveL();}).catch(()=>{});}
+document.addEventListener("visibilitychange",()=>{if(document.hidden) try{iconApply();}catch(e){}});
 function applySkin(){setTimeout(()=>{try{pushWidgetsSoon();}catch(e){}},300);if(state.skinMode==="auto") state.skin=MQD&&!MQD.matches?"rose":"midnight";else if(state.skinMode) state.skin=state.skinMode==="light"?"rose":"midnight";
   document.documentElement.dataset.skin=state.skin==="rose"?"rose":"midnight";document.documentElement.dataset.theme=state.theme||"rose";
   try{const m=document.querySelector('meta[name="theme-color"]');if(m) m.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||m.content;}catch(e){}if(document.getElementById("themeBtn")) themeIcon();}

@@ -90,7 +90,8 @@
       "My questions: \"All\" comes first",
       "New in Adhkar: the opening and closing duas of the gathering, each with its source and grading",
       "A \"Closing dua\" button at the end of every session, and the opening and closing duas on the Start page",
-      "A \"Finish the session\" button while memorizing. When you finish or cancel a session, you're offered the closing dua of the gathering"
+      "A \"Finish the session\" button while memorizing. When you finish or cancel a session, you're offered the closing dua of the gathering",
+      "The app icon now follows your theme: rose, blue, green, brown or graphite. It changes when you leave the app"
     ],
     "fr": [
       "Page des prières : compte à rebours, notifications d'adhan, boussole de la qibla, mosquée la plus proche et horaires de la semaine",
@@ -164,7 +165,8 @@
       "Mes questions : « Tout » vient en premier",
       "Nouveau dans Adhkar : les invocations d'ouverture et de clôture de l'assemblée, chacune avec sa source et son degré",
       "Un bouton « Invocation de clôture » à la fin de chaque séance, et les invocations d'ouverture et de clôture sur la page Commencer",
-      "Un bouton « Terminer la séance » pendant la mémorisation. Quand vous terminez ou annulez une séance, l'invocation de clôture de l'assemblée vous est proposée"
+      "Un bouton « Terminer la séance » pendant la mémorisation. Quand vous terminez ou annulez une séance, l'invocation de clôture de l'assemblée vous est proposée",
+      "L'icône de l'application suit maintenant votre thème : rose, bleu, vert, brun ou graphite. Elle change quand vous quittez l'application"
     ],
     "ar": [
       "صفحة الصلاة: العد التنازلي للصلاة القادمة، وتنبيهات الأذان، وبوصلة القبلة، وأقرب مسجد، ومواقيت الأسبوع",
@@ -238,7 +240,8 @@
       "أسئلتي: «الكل» أولًا",
       "جديد في الأذكار: دعاء استفتاح المجلس ودعاء ختمه، مع مصدر كل دعاء وحكمه",
       "زر «دعاء ختم المجلس» في نهاية كل جلسة، ودعاء الاستفتاح والختم في صفحة ابدأ",
-      "زر «إنهاء الجلسة» أثناء الحفظ. وعند إنهاء الجلسة أو إلغائها يُعرض عليك دعاء ختم المجلس"
+      "زر «إنهاء الجلسة» أثناء الحفظ. وعند إنهاء الجلسة أو إلغائها يُعرض عليك دعاء ختم المجلس",
+      "أيقونة التطبيق تتبع الآن لون الثيم: وردي، أزرق، أخضر، بني أو رمادي. تتغيّر عند خروجك من التطبيق"
     ]
   }
 }
