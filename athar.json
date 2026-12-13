@@ -72,7 +72,16 @@
       "Guided tour: step-by-step tips on every part of the app (also in Settings)",
       "New daily wird pop-up: Let's read, Yes I read it, or Remind me later",
       "Simpler welcome: two levels only, updated tips and a new heart",
-      "A cleaner sun in light mode, and equal tabs in My questions"
+      "A cleaner sun in light mode, and equal tabs in My questions",
+      "The guided tour now walks through every page: Memorize and Revise, the Quran gestures (tap, hold, pencil), Adhkar, Profile and Settings, with an animated hand",
+      "The weather icon now opens the Weather adhkar directly (rain, thunder, wind, moon)",
+      "New Listen mode: search any of 250+ reciters, pick a surah and just listen, with favourites, repeat and a mini player",
+      "Memorize alone with the mushaf: it opens your ayahs with a timer, then mark them memorized",
+      "Mushaf pages on a clean white (or dark) background, the same in the zoom",
+      "Word highlight is less tall, and the page arrows in sessions point the right way in Arabic",
+      "Pencil mode: one tap goes full screen, two taps add a mark",
+      "Full screen: the phone's top bar takes the page colour",
+      "A richer gradient in the home heart"
     ],
     "fr": [
       "Page des prières : compte à rebours, notifications d'adhan, boussole de la qibla, mosquée la plus proche et horaires de la semaine",
@@ -128,7 +137,16 @@
       "Visite guidée : des conseils étape par étape sur chaque partie de l'app (aussi dans les Réglages)",
       "Nouvelle fenêtre du wird quotidien : Allons lire, Oui je l'ai lu, ou Plus tard",
       "Accueil plus simple : deux niveaux seulement, conseils mis à jour et nouveau cœur",
-      "Un soleil plus épuré en mode clair, et des onglets égaux dans Mes questions"
+      "Un soleil plus épuré en mode clair, et des onglets égaux dans Mes questions",
+      "La visite guidée parcourt maintenant chaque page : Mémoriser et Réviser, les gestes du Coran (toucher, appui long, crayon), Adhkar, Profil et Réglages, avec une main animée",
+      "L'icône météo ouvre maintenant directement les adhkar Météo (pluie, tonnerre, vent, lune)",
+      "Nouveau mode Écouter : cherchez parmi 250+ récitants, choisissez une sourate et écoutez simplement, avec favoris, répétition et mini-lecteur",
+      "Mémoriser seul avec le mushaf : il s'ouvre sur vos versets avec un chrono, puis marquez-les mémorisés",
+      "Pages du mushaf sur un fond blanc (ou sombre) net, le même dans le zoom",
+      "Le surlignage des mots est moins haut, et les flèches de page pointent dans le bon sens en arabe",
+      "Mode crayon : un toucher passe en plein écran, deux touchers ajoutent une marque",
+      "Plein écran : la barre du haut du téléphone prend la couleur de la page",
+      "Un dégradé plus riche dans le cœur de l'accueil"
     ],
     "ar": [
       "صفحة الصلاة: العد التنازلي للصلاة القادمة، وتنبيهات الأذان، وبوصلة القبلة، وأقرب مسجد، ومواقيت الأسبوع",
@@ -184,7 +202,16 @@
       "جولة تعريفية: إرشادات خطوة بخطوة لكل أجزاء التطبيق (وفي الإعدادات أيضًا)",
       "نافذة جديدة للورد اليومي: هيا نقرأ، نعم قرأته، أو ذكّرني لاحقًا",
       "ترحيب أبسط: مستويان فقط، وإرشادات محدّثة وقلب جديد",
-      "شمس أنظف في الوضع الفاتح، وتبويبات متساوية في أسئلتي"
+      "شمس أنظف في الوضع الفاتح، وتبويبات متساوية في أسئلتي",
+      "الجولة التعريفية تمرّ الآن بكل الصفحات: الحفظ والمراجعة، وحركات المصحف (ضغطة، ضغط مطوّل، القلم)، والأذكار، والملف الشخصي والإعدادات، مع يد متحركة",
+      "أيقونة الطقس تفتح الآن أذكار الطقس مباشرة (المطر والرعد والريح والقمر)",
+      "وضع استماع جديد: ابحث بين أكثر من 250 قارئًا، اختر سورة واستمع فقط، مع المفضلة والتكرار ومشغّل صغير",
+      "الحفظ وحدك من المصحف: يُفتح على آياتك مع مؤقّت، ثم علّمها محفوظة",
+      "صفحات المصحف على خلفية بيضاء (أو داكنة) نظيفة، ونفسها في التكبير",
+      "تظليل الكلمة أقل ارتفاعًا، وأسهم الصفحات في الجلسات في الاتجاه الصحيح بالعربية",
+      "وضع القلم: ضغطة للشاشة الكاملة، وضغطتان لإضافة علامة",
+      "الشاشة الكاملة: شريط الهاتف العلوي بلون الصفحة",
+      "تدرّج أوضح في قلب الصفحة الرئيسية"
     ]
   }
 }
