@@ -83,5 +83,22 @@ if "IconRose" not in m:
             '        </activity-alias>\n'
         )
     m = m.replace("</application>", aliases + "    </application>", 1)
+
+# microphone in the WebView (the AI listens to the recitation)
+if "MODIFY_AUDIO_SETTINGS" not in m:
+    m = m.replace("<application", '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n\n    <application', 1)
+# backups: the share file goes through Capacitor's FileProvider (cache folder); Android's own backup stays on
+if 'android:allowBackup="false"' in m:
+    m = m.replace('android:allowBackup="false"', 'android:allowBackup="true"')
+fp = os.path.join(base, "res", "xml", "file_paths.xml")
+try:
+    x = open(fp, encoding="utf-8").read() if os.path.exists(fp) else ""
+    if "cache-path" not in x:
+        os.makedirs(os.path.dirname(fp), exist_ok=True)
+        open(fp, "w", encoding="utf-8").write('<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <external-path name="my_images" path="." />\n    <cache-path name="my_cache_images" path="." />\n</paths>\n')
+except Exception as e:
+    print("file_paths:", e)
+if "androidx.core.content.FileProvider" not in m:
+    m = m.replace("</application>", '        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">\n            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />\n        </provider>\n    </application>', 1)
 open(mf, "w", encoding="utf-8").write(m)
 print("Native code added (side bubble + widgets). Files:", sorted(os.listdir(pkg)))
