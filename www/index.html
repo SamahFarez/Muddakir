@@ -1340,7 +1340,8 @@ body.qzen #v-quran.on .qpage.img{border-radius:0!important}
 .gsspin{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--track);border-top-color:var(--accent);animation:gspin .8s linear infinite}@keyframes gspin{to{transform:rotate(360deg)}}
 .gsmic{--lv:0;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 0 0 calc(var(--lv)*18px) color-mix(in srgb,var(--accent) 28%,transparent);transition:box-shadow .08s}.gsmic svg{width:28px;height:28px}
 .gsacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.gstools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.gstools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+#v-listen .gs{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .gscount{display:flex;gap:6px;justify-content:center}.gscount i{width:22px;height:6px;border-radius:4px;background:var(--track)}.gscount i.on{background:var(--good)}
 .gsnotes{display:flex;flex-direction:column;gap:6px}.gsn{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:10px;background:var(--card2);font-size:13px}.gsn b{font-size:18px;flex:none}.gsn.bad b{color:#e5484d}.gsn.note b{color:var(--gold)}
 .gslink{text-align:center;font-size:14px;padding:18px 0}
@@ -1764,9 +1765,10 @@ let P={s:0,from:0,to:0,a:0,rep:1,loop:1,playing:false,phase:"",err:""},gapT=null
 const p3=n=>String(n).padStart(3,"0");
 const urlFor=(s,a)=>AUDIO_BASE+L().rec+"/"+p3(s)+p3(a)+".mp3";
 /* ---------- Warsh audio is numbered the Warsh way (e.g. المص كتاب أنزل إليك is one ayah), the text the Hafs way: map between them ---------- */
-async function ensureWMap(s){if(WMAP[s]) return WMAP[s];WMAP[s]=undefined;const c=lsGet("qj-wm-"+s);if(c&&c.length===N[s]){WMAP[s]=c;return c;}
+async function ensureWMap(s){if(WMAP[s]) return WMAP[s];WMAP[s]=undefined;const c=lsGet("qj-wm-"+s);if(c&&c.length===N[s]&&!(s===1&&c[0]!==0)){WMAP[s]=c;return c;}
   const [D,H]=await Promise.all([warshData(),warshSurah(s)]);WSD.__D=D;WSD.__done=true;QTX["warshh"+s]=H;const m=wMap(s);if(m){try{lsSet("qj-wm-"+s,m);}catch(e){}}return m;}
-function wRange(s,a){const m=WMAP[s];if(!m) return [a,a];const w1=m[a-1]||a;let w2=a<N[s]?(m[a]||w1+1)-1:m[N[s]-1];if(w2<w1) w2=w1;return [w1,w2];}
+function wRange(s,a){const m=WMAP[s];if(!m) return [a,a];
+  if(s===1&&m[0]===0) return a===1?[0,0]:a===7?[6,7]:[a-1,a-1];const w1=m[a-1]||a;let w2=a<N[s]?(m[a]||w1+1)-1:m[N[s]-1];if(w2<w1) w2=w1;return [w1,w2];}
 function wSkip(s,a){const m=WMAP[s];return !!(m&&a>1&&m[a-1]===m[a-2]);}
 function playSeg(s,from,to){clearTimeout(gapT);P={s,from,to,a:from,rep:1,loop:1,playing:true,phase:"",err:""};if(L().riw==="warsh"&&WMAP[s]===undefined){WMAP[s]=0;updatePlayer();ensureWMap(s).then(m=>{WMAP[s]=m||0;}).catch(()=>{}).finally(()=>{if(P.s===s&&P.playing) startLoop();});return;}startLoop();}
 function startLoop(){P.a=P.from;P.rep=1;P.wq=null;if(P.from===1&&P.s!==1&&P.s!==9&&(L().riw!=="warsh"||isMQ(L().rec))){P.phase="bism";load(1,1);}else{P.phase="ayah";load(P.s,P.a);}}
@@ -1779,7 +1781,7 @@ async function mqTimes(r,s){const {id}=mqParts(r),k=id+"/"+s;if(MQT[k]) return M
   if(!j){const res=await fetch(u);if(!res.ok) throw new Error("timing");j=await res.clone().json();try{const c=await caches.open("muddakir-quran");await c.put(u,res);}catch(e){}}
   const A=(Array.isArray(j)?j:[]).filter(x=>x.ayah>0).sort((x,y)=>x.ayah-y.ayah);
   return MQT[k]={L:A.map(x=>[x.start_time/1000,x.end_time/1000]),first:A.length?A[0].start_time/1000:0};}
-function mqSegFor(T,s,a,riw){const n=T.L.length;if(!n) return null;if(a===0) return T.first>0.3?[0,T.first]:null;let i;if(riw==="warsh"&&WMAP[s]){const [w1,w2]=wRange(s,a);if(w2<=n) return [T.L[w1-1][0],T.L[w2-1][1]];}
+function mqSegFor(T,s,a,riw){const n=T.L.length;if(!n) return null;if(a===0||(riw==="warsh"&&WMAP[s]&&wRange(s,a)[0]===0)) return T.first>0.3?[0,T.first]:null;let i;if(riw==="warsh"&&WMAP[s]){const [w1,w2]=wRange(s,a);if(w2<=n) return [T.L[w1-1][0],T.L[w2-1][1]];}
   if(n===N[s]) i=a-1;else if(riw==="warsh"&&typeof wMap==="function"&&wMap(s)) i=Math.min(n,wMap(s)[a-1]||a)-1;else i=Math.min(n-1,Math.round((a-1)*n/N[s]));
   return T.L[Math.max(0,Math.min(n-1,i))];}
 /* plays [start,end] of the surah file on an <audio>, then calls done() */
@@ -1795,7 +1797,7 @@ function load(s,a){
   P.err="";
   if(isMQ(L().rec)){const bism=P.phase==="bism";audio.defaultPlaybackRate=audio.playbackRate=L().speed;P.playing=true;
     mqPlay(audio,L().rec,bism?P.s:s,bism?0:a,L().riw,onEnded,()=>{P.playing=false;P.err="Couldn't load the recitation. Check your internet connection and try again.";updatePlayer();});}
-  else{mqStop(audio);audio.__src=null;let wa=a;if(L().riw==="warsh"&&P.phase!=="bism"){const r=wRange(s,a);P.wq=[];for(let w=r[0];w<=r[1];w++) P.wq.push(w);P.wi=0;wa=r[0];}else P.wq=null;audio.src=urlFor(s,wa);audio.defaultPlaybackRate=audio.playbackRate=L().speed;
+  else{mqStop(audio);audio.__src=null;let wa=a;if(L().riw==="warsh"&&P.phase!=="bism"&&wRange(s,a)[0]===0){setTimeout(onEnded,50);updatePlayer();return;}if(L().riw==="warsh"&&P.phase!=="bism"){const r=wRange(s,a);P.wq=[];for(let w=r[0];w<=r[1];w++) P.wq.push(w);P.wi=0;wa=r[0];}else P.wq=null;audio.src=urlFor(s,wa);audio.defaultPlaybackRate=audio.playbackRate=L().speed;
   const pr=audio.play();if(pr&&pr.catch) pr.catch(()=>{});P.playing=true;
   const nxt=P.phase==="bism"?[P.s,P.a]:(P.a<P.to?[P.s,P.a+1]:null);if(nxt){try{pre.src=urlFor(nxt[0],nxt[1]);}catch(e){}}}
   mediaMeta();updatePlayer();
@@ -3607,7 +3609,7 @@ document.addEventListener("click",e=>{
     case "gsskip":gsSkip();break;
     case "gsself":{const r=GS.selfR;GS.selfR=null;if(r) r(b.dataset.v==="1");break;}
     case "gshint":{GS.hint=(GS.hint||0)+1;const ws=document.querySelectorAll(".gstext .gw");ws.forEach((w,i)=>{if(i<GS.hint) w.classList.add("shown");});document.querySelector(".gstext")&&document.querySelector(".gstext").classList.add("hinted");break;}
-    case "gsreplay":{const t=GS.tok;try{GS.recP&&GS.recP.stop&&GS.recP.stop();}catch(e){}gsPlay(GS.s,GS.a,t);break;}
+    case "gsreplay":{if(GS.phase==="play"||GS.phase==="replay"||GS.phase==="check") break;const t=GS.tok;try{GS.recP&&GS.recP.stop&&GS.recP.stop();}catch(e){}gsPlay(GS.s,GS.a,t);break;}
     case "lgmode":L().gmode=b.dataset.v;saveL();renderListen();break;
     case "lgstr":L().gstr=b.dataset.v;saveL();renderListen();break;
     case "alonedone":openSheet(aloneSheet(),true);break;
@@ -4892,7 +4894,9 @@ function wMap(s){if(WMAP[s]) return WMAP[s];if(!WSD||typeof WSD.then==="function
   const W=[];Object.values(WSD.__D.P).forEach(rows=>rows.forEach(r=>{if(r[0]===s) W[r[1]-1]=r[4].replace(/\s*[٠-٩0-9]+\s*$/,"");}));if(!W.length) return null;
   const cum=a=>{const o=[0];a.forEach((t,i)=>o.push(o[i]+wNorm(t).length));return o;};const cH=cum(H),cW=cum(W),LH=cH[H.length]||1,LW=cW[W.length]||1;
   const m=[];let j=0;for(let i=0;i<H.length;i++){const ph=cH[i]/LH;while(j+1<W.length&&cW[j+1]/LW<=ph+0.0015) j++;m[i]=j+1;}
-  m[H.length-1]=W.length;WMAP[s]=m;return m;}
+  m[H.length-1]=W.length;
+  if(s===1&&/بسم/.test(wNorm(H[0])||H[0])&&!/بسم/.test(W[0]||"")) m.splice(0,m.length,0,1,2,3,4,5,6);
+  WMAP[s]=m;return m;}
 function pA(s,a){if(L().riw!=="warsh") return a;const m=WMAP[s]||wMap(s);return m&&m[a-1]?m[a-1]:a;}
 function dispA(s,a){if(QR().riw!=="warsh"||!qImgMode()) return a;const m=wMap(s);return m&&m[a-1]?m[a-1]:a;}
 function wPrep(){if(QR().riw!=="warsh"||!qImgMode()||WSD&&WSD.__D) return;Promise.resolve(warshData()).then(D=>{WSD.__D=D;WSD.__done=true;if(sheetFn) refreshSheet();}).catch(()=>{});}
@@ -5304,9 +5308,10 @@ const gsAlive=t=>GS.on&&GS.tok===t;
 async function gsLoop(t){
   for(;GS.a<=GS.to&&gsAlive(t);GS.a++){
     GS.ref=null;try{if(GS.ai) GS.ref=await AIR.ref(GS.s,GS.a,L().riw);}catch(e){}
-    GS.text=GS.ref&&GS.ref.text||null;if(!GS.text) GS.text=await gsAyahWords(GS.s,GS.a);
+    GS.text=GS.ref&&GS.ref.text||null;if(!GS.text) GS.text=await gsAyahWords(GS.s,GS.a);GS.res=null;GS.msg="";
     for(let st=GS.withRec?0:1;st<4&&gsAlive(t);st++){
       GS.step=st;GS.cnt=0;GS.hint=0;GS.res=null;
+      if(st===0&&L().riw==="warsh"&&!isMQ(L().rec)&&WMAP[GS.s]&&wRange(GS.s,GS.a)[0]===0){GS.msg=LANG==="ar"?"البسملة ليست آية في ورش، ولا تسجيل لها: اقرأها بنفسك":LANG==="fr"?"En Warsh, la basmala n'est pas un verset et n'a pas d'enregistrement : récitez-la vous-même":"In Warsh the basmala is not an ayah and has no recording: recite it yourself";continue;}
       if(st===0){GS.need=GS.str.listen;for(GS.cnt=0;GS.cnt<GS.need&&gsAlive(t)&&GS.step===0;GS.cnt++){GS.phase="play";renderGS();await gsPlay(GS.s,GS.a,t);}continue;}
       if(st===3&&GS.a===GS.from) continue;
       GS.need=st===1?GS.str.look:st===2?GS.str.blind:1;
@@ -5328,9 +5333,9 @@ async function gsTry(t,a1,a2){
   catch(e){GS.ai=false;GS.msg=gsTxt("nomic");GS.phase="self";renderGS();return await new Promise(r=>{GS.selfR=r;});}
   if(!gsAlive(t)) return false;
   if(!rec.speech||rec.audio.length<16000*.6){GS.phase="rec";GS.msg=LANG==="ar"?"لم أسمع شيئًا، حاول مرة أخرى":LANG==="fr"?"Je n'ai rien entendu, réessayez":"I didn't hear anything, try again";renderGS();return false;}
-  GS.msg="";GS.phase="check";renderGS();
+  GS.msg="";GS.phase="check";renderGS();const myA=GS.a,myStep=GS.step;
   let r=null;try{r=a2>a1?await AIR.checkRange(rec.audio,GS.s,a1,a2,L().riw,LANG,GS.tempo):await AIR.check(rec.audio,GS.s,a2,L().riw,LANG,GS.tempo);}catch(e){}
-  if(!gsAlive(t)) return false;
+  if(!gsAlive(t)||GS.a!==myA||GS.step!==myStep) return false;
   if(!r){GS.ai=false;GS.msg=gsTxt("noai");GS.phase="self";renderGS();return await new Promise(x=>{GS.selfR=x;});}
   GS.res=r;const bad=r.words.filter(w=>w.jali);
   r.words.forEach((w,i)=>{if(w.jali){const a=(r.ref.ayahOf&&r.ref.ayahOf[i])||a2,wd=(r.ref.text||[])[i]||"";const k=a+":"+arNorm(wd);GS.miss[k]=GS.miss[k]||{s:GS.s,a,w:wd,tr:0,hint:false,notes:[]};GS.miss[k].tr++;const m0=w.notes[0]&&w.notes[0].msg;if(m0&&!GS.miss[k].notes.includes(m0)) GS.miss[k].notes.push(m0);}});
@@ -5339,15 +5344,20 @@ async function gsTry(t,a1,a2){
   return !bad.length;}
 async function gsAyahWords(s,a){try{if(window.AIR){const r=await AIR.ref(s,a,L().riw);if(r&&r.text) return r.text;}}catch(e){}return null;}
 /* play one ayah once with the current reciter */
-function gsPlay(s,a,t){return new Promise(res=>{if(!gsAlive(t)){res();return;}let fin=false;const done=()=>{if(fin) return;fin=true;audio.removeEventListener("ended",onE);audio.removeEventListener("error",onErr);clearTimeout(GS.pt);res();};const onErr=()=>{GS.msg=LANG==="ar"?"تعذّر تحميل التلاوة، تحقّق من الإنترنت":LANG==="fr"?"Impossible de charger la récitation, vérifiez internet":"Couldn't load the recitation, check your internet";setTimeout(done,600);};audio.addEventListener("error",onErr);
+function gsPlay(s,a,t){return new Promise(res=>{if(!gsAlive(t)||(GS.step>3&&GS.step<20)){res();return;}let fin=false;const done=()=>{if(fin) return;fin=true;audio.removeEventListener("ended",onE);audio.removeEventListener("error",onErr);clearTimeout(GS.pt);res();};const onErr=()=>{GS.msg=LANG==="ar"?"تعذّر تحميل التلاوة، تحقّق من الإنترنت":LANG==="fr"?"Impossible de charger la récitation, vérifiez internet":"Couldn't load the recitation, check your internet";setTimeout(done,600);};audio.addEventListener("error",onErr);
   GS.playDone=done;audio.defaultPlaybackRate=audio.playbackRate=L().speed||1;
   if(isMQ(L().rec)){mqPlay(audio,L().rec,s,a,L().riw,done,done);return;}
-  mqStop(audio);audio.__src=null;let q=[a];if(L().riw==="warsh"){const r=wRange(s,a);q=[];for(let w=r[0];w<=r[1];w++) q.push(w);}
+  mqStop(audio);audio.__src=null;let q=[a];if(L().riw==="warsh"){const r=wRange(s,a);if(r[0]===0){setTimeout(done,300);return;}q=[];for(let w=r[0];w<=r[1];w++) q.push(w);}
   let i=0;const onE=()=>{if(++i<q.length){audio.src=urlFor(s,q[i]);audio.play().catch(()=>{});}else done();};
   audio.addEventListener("ended",onE);audio.src=urlFor(s,q[0]);const pr=audio.play();if(pr&&pr.catch) pr.catch(()=>{});
   GS.pt=setTimeout(done,60000);});}
 function gsStop(){GS.on=false;GS.tok++;try{audio.pause();mqStop(audio);}catch(e){}try{GS.recP&&GS.recP.stop&&GS.recP.stop();}catch(e){}if(GS.selfR){GS.selfR(false);GS.selfR=null;}}
-function gsSkip(){const st=GS.step;try{audio.pause();mqStop(audio);}catch(e){}if(GS.playDone) GS.playDone();try{GS.recP&&GS.recP.stop&&GS.recP.stop();}catch(e){}GS.step=st+10;if(GS.selfR){GS.selfR(true);GS.selfR=null;}}
+function gsSkip(){const st=GS.step;GS.step=st+10;GS.skipT=Date.now();
+  try{mqStop(audio);audio.pause();audio.removeAttribute("src");audio.load();audio.__src=null;}catch(e){}
+  const pd=GS.playDone;GS.playDone=null;if(pd) try{pd();}catch(e){}
+  try{GS.recP&&GS.recP.stop&&GS.recP.stop();}catch(e){}
+  if(GS.selfR){const r=GS.selfR;GS.selfR=null;r(true);}
+  GS.phase="next";renderGS();}
 function gsFinish(){const g=GS;g.on=false;renderListen();
   const items=Object.values(g.miss).filter(x=>x.w);mlogAdd(g.withRec?"mem":"alone",g.s,g.from,g.to,items);const end=()=>openSheet(endSheet({s:g.s,f:g.from,t:g.to}),true);
   if(items.length){RCM.items=items.map(x=>Object.assign(x,{on:x.tr>=3}));RCM.after=end;openSheet(rcMarkSheet());}else end();}
@@ -5382,8 +5392,8 @@ function gsHTML(){
    <div class="gschips">${chips}</div>
    <div class="card gscard"><div class="eyebrow" style="text-align:center">${title}</div>${need}${g.phase==="prep"?"":gsWordsHTML()}${g.step<3&&g.phase==="bad"?gsResHTML(false):g.phase==="good"?gsResHTML(false):""}
     ${g.msg?`<div class="muted" style="text-align:center;font-size:12.5px;margin-top:6px">${esc(g.msg)}</div>`:""}
-    <div class="gsstatus">${status}</div><div class="gsacts">${acts}</div></div>
-   <div class="gstools">${(g.step===2||g.step===3)&&g.phase==="rec"?`<button class="btn sm ghost" data-act="gshint">${LANG==="ar"?"تلميح":LANG==="fr"?"Indice":"Hint"}</button>`:""}${g.withRec&&g.phase!=="prep"?`<button class="btn sm ghost" data-act="gsreplay">${LANG==="ar"?"أعد الاستماع":LANG==="fr"?"Réécouter":"Listen again"}</button>`:""}${g.phase!=="prep"?`<button class="btn sm ghost" data-act="gsskip">${LANG==="ar"?"تخطَّ هذه الخطوة":LANG==="fr"?"Passer cette étape":"Skip this step"}</button>`:""}</div>
+    <div class="gsstatus">${status}</div><div class="gsacts">${acts}</div>
+   <div class="gstools">${(g.step===2||g.step===3)&&g.phase==="rec"?`<button class="btn sm ghost" data-act="gshint">${LANG==="ar"?"تلميح":LANG==="fr"?"Indice":"Hint"}</button>`:""}${g.withRec&&g.phase!=="prep"?`<button class="btn sm ghost" data-act="gsreplay">${LANG==="ar"?"أعد الاستماع":LANG==="fr"?"Réécouter":"Listen again"}</button>`:""}${g.phase!=="prep"?`<button class="btn sm ghost" data-act="gsskip">${LANG==="ar"?"تخطَّ هذه الخطوة":LANG==="fr"?"Passer cette étape":"Skip this step"}</button>`:""}</div></div>
   </div>`;}
 function renderGS(){if(!GS.on) return;if(view!=="listen") return;const V=document.getElementById("v-listen");if(!V) return;V.innerHTML=gsHTML();if(LANG!=="en") trTree(V);const m=document.getElementById("gsmic");if(m) m.style.setProperty("--lv",(GS.level||0).toFixed(2));}
 /* Mishary Alafasy removed from the app (user's choice): anyone who had him gets another voice quietly */

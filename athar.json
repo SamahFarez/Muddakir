@@ -6,7 +6,7 @@
   "icon": "athar-icon.png",
   "c1": "#8A5CDB",
   "c2": "#F4A9C8",
-  "version": "4.1",
+  "version": "5.2",
   "tagline": {
     "en": "Memorize the Quran, revise it, and remember Allah",
     "fr": "Mémorisez le Coran, révisez-le et souvenez-vous d'Allah",
@@ -25,7 +25,8 @@
       "Backup: a daily automatic copy to your Google account, and a backup file you can keep anywhere",
       "Listen: filter reciters by qira'ah",
       "Undo in the pencil mode",
-      "A fuller guided tour"
+      "A fuller guided tour",
+      "Warsh: in Al-Fatihah, each ayah now plays its own recitation (the basmala is not counted as an ayah in Warsh)"
     ],
     "fr": [
       "Une IA qui écoute votre récitation (Hafs et Warsh) : chaque mot faux ou oublié en rouge, avec des remarques de tajwid, tout sur votre téléphone",
@@ -34,7 +35,8 @@
       "Sauvegarde : une copie automatique chaque jour sur votre compte Google, et un fichier à garder où vous voulez",
       "Écouter : filtrer les récitants par lecture",
       "Annuler dans le mode crayon",
-      "Une visite guidée plus complète"
+      "Une visite guidée plus complète",
+      "Warsh : dans Al-Fatiha, chaque verset joue maintenant sa propre récitation (la basmala n'est pas comptée comme verset en Warsh)"
     ],
     "ar": [
       "ذكاء اصطناعي يستمع إلى تلاوتك (حفص وورش): كل كلمة خاطئة أو ساقطة بالأحمر، مع ملاحظات التجويد، وكل ذلك على هاتفك",
@@ -43,7 +45,8 @@
       "النسخ الاحتياطي: نسخة تلقائية يومية إلى حساب Google، وملف تحفظه أينما شئت",
       "الاستماع: تصفية القرّاء حسب القراءة",
       "التراجع في وضع القلم",
-      "جولة تعريفية أكمل"
+      "جولة تعريفية أكمل",
+      "ورش: في الفاتحة صارت كل آية تُقرأ بتلاوتها الصحيحة (البسملة ليست آية في ورش)"
     ]
   }
 }
