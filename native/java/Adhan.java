@@ -15,7 +15,7 @@ import org.json.JSONObject;
 public class Adhan {
     static final int MAX = 40;
     static final String ACT = "com.hifzjourney.app.ADHAN";
-    static final String[] VOICES = {"makkah", "mishary", "qatami", "zahrani", "hamathani", "arkani", "abdulbasit", "fajr_chebae"};
+    static final String[] VOICES = {"makkah", "qatami", "zahrani", "hamathani", "arkani", "abdulbasit", "fajr_chebae"};
 
     static JSONObject data(Context c) {
         try {

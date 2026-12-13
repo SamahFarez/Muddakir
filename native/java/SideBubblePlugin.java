@@ -2,6 +2,11 @@ package com.hifzjourney.app;
 
 import android.content.Intent;
 import android.content.ComponentName;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
+import androidx.core.content.FileProvider;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -45,6 +50,54 @@ public class SideBubblePlugin extends Plugin {
         p.notifyListeners("mediaAction", o, true);
     }
 
+
+
+    /* backup: a file the user shares where they want (Drive, email, WhatsApp...) */
+    @PluginMethod
+    public void backupShare(PluginCall call) {
+        try {
+            String json = call.getString("json", "{}"), name = call.getString("name", "muddakir-backup.json");
+            File dir = new File(getContext().getCacheDir(), "backup"); dir.mkdirs();
+            File f = new File(dir, name);
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(json.getBytes(StandardCharsets.UTF_8)); }
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("application/json");
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.putExtra(Intent.EXTRA_SUBJECT, name);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent ch = Intent.createChooser(send, call.getString("title", "Save the backup"));
+            ch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getContext().startActivity(ch);
+            call.resolve();
+        } catch (Exception e) { call.reject("backup", e); }
+    }
+
+    /* silent daily copy in the app's files: Android's own backup sends it to the user's Google account */
+    @PluginMethod
+    public void autoBackupWrite(PluginCall call) {
+        try {
+            File f = new File(getContext().getFilesDir(), "muddakir-autobackup.json");
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(call.getString("json", "{}").getBytes(StandardCharsets.UTF_8)); }
+            try { new android.app.backup.BackupManager(getContext()).dataChanged(); } catch (Exception ignored) {}
+            call.resolve();
+        } catch (Exception e) { call.reject("autobackup", e); }
+    }
+
+    @PluginMethod
+    public void autoBackupRead(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            File f = new File(getContext().getFilesDir(), "muddakir-autobackup.json");
+            if (f.exists()) {
+                byte[] b = new byte[(int) f.length()];
+                try (FileInputStream in = new FileInputStream(f)) { int o = 0, n; while (o < b.length && (n = in.read(b, o, b.length - o)) > 0) o += n; }
+                r.put("json", new String(b, StandardCharsets.UTF_8));
+                r.put("t", f.lastModified());
+            }
+        } catch (Exception ignored) {}
+        call.resolve(r);
+    }
 
     /* launcher icon follows the app theme: one activity-alias per theme */
     @PluginMethod
