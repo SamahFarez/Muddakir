@@ -50,7 +50,10 @@
     vowel: ["الحركة: {heard} بدل {want}", "wrong vowel: {heard} instead of {want}", "mauvaise voyelle : {heard} au lieu de {want}"],
     dropped: ["سقط حرف: {want}", "a sound was dropped: {want}", "un son a été omis : {want}"],
     added: ["زيادة: {heard}", "an extra sound: {heard}", "un son en trop : {heard}"],
-    word_missing: ["لم تُقرأ هذه الكلمة", "this word was not heard", "ce mot n’a pas été entendu"]
+    word_missing: ["لم تُقرأ هذه الكلمة", "this word was not heard", "ce mot n’a pas été entendu"],
+    warsh_naql: ["ورش (النقل): تُنقل حركة الهمزة إلى الساكن قبلها ولا تُنطق الهمزة", "Warsh (naql): the hamza's vowel moves to the letter before it, and the hamza is not pronounced", "Warsh (naql) : la voyelle de la hamza passe à la lettre d’avant, et la hamza ne se prononce pas"],
+    warsh_ibdal: ["ورش (الإبدال): تُبدل الهمزة حرف مدّ ولا تُنطق همزةً", "Warsh (ibdal): the hamza becomes a long vowel, it is not pronounced as a hamza", "Warsh (ibdal) : la hamza devient une voyelle longue, elle ne se prononce pas"],
+    warsh_hamza: ["ورش: لا تُنطق الهمزة هنا", "Warsh: the hamza is not pronounced here", "Warsh : la hamza ne se prononce pas ici"]
   };
   const msg = (kind, l, k) => T[kind][LI[l]].replace(/\{(\w+)\}/g, (_, a) => (k && k[a] != null) ? k[a] : "");
 
@@ -278,7 +281,15 @@
         if (!got || [...got].every(c => ok.has(c))) continue;
       }
       if (tag === "insert" && ref.units.some(u => u.kind === "madd" && u.s <= i1 && i1 <= u.e && [...got].every(c => c === u.char))) continue;
-      if (ref.riwaya === "warsh" && (tag === "insert" || tag === "replace")) { const g = stripLen(got); if (got.includes("ء") && [...g].every(c => c === "ء" || HARAKAT.has(c))) continue; }
+      if (ref.riwaya === "warsh" && (tag === "insert" || tag === "replace")) { const g = stripLen(got); if (got.includes("ء") && [...g].every(c => c === "ء" || HARAKAT.has(c))) {
+        if (opt.warshHamza !== false && i1 >= ONSET && !unsure(j1, j2, Math.max(jaliThr, .85))) {
+          let w2 = ref.spans.findIndex(([a, z]) => a <= i1 && i1 < z); if (w2 < 0) w2 = nW - 1;
+          const T2 = ref.text || [], cur = T2[w2] || "", atStart = ref.spans[w2] && i1 - ref.spans[w2][0] <= 1;
+          const kind = atStart && /^[اٱ][\u064E\u064F\u0650]/.test(cur.replace(/[\u06EA\u06EC\u06DF\u06E1]/g, "")) ? "warsh_naql" : /[وي]/.test(P.slice(i1, i2)) || tag === "replace" ? "warsh_ibdal" : "warsh_hamza";
+          pos = i1; span = [j1, j2];
+          if (!notes[w2].some(n => n.rule === kind)) notes[w2].push({ rule: kind, severity: "khafi", expected: "", heard: got, pos: i1, msg: msg(kind, lang) });
+        }
+        continue; } }
       let w = ref.spans.findIndex(([a, z]) => a <= i1 && i1 < z); if (w < 0) w = nW - 1;
       pos = i1; span = [j1, j2];
       if (i1 < ONSET) continue;
@@ -347,8 +358,10 @@
     let ctx, src, node, stream, rate;
     const P = new Promise(async (resolve, reject) => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        /* no echo cancellation: on Android it puts the phone in "call" mode and the reciter's sound goes to the earpiece */
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
         try { ctx = new AudioContext({ sampleRate: 16000 }); } catch (e) { ctx = new AudioContext(); }
+        if (ctx.state === "suspended") { try { await ctx.resume(); } catch (e) { } }
         rate = ctx.sampleRate; src = ctx.createMediaStreamSource(stream); node = ctx.createScriptProcessor(4096, 1, 1);
         node.onaudioprocess = e => {
           if (st.stopped) return; const x = e.inputBuffer.getChannelData(0); st.chunks.push(new Float32Array(x)); st.len += x.length;
