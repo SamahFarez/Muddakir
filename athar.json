@@ -81,7 +81,16 @@
       "Word highlight is less tall, and the page arrows in sessions point the right way in Arabic",
       "Pencil mode: one tap goes full screen, two taps add a mark",
       "Full screen: the phone's top bar takes the page colour",
-      "A richer gradient in the home heart"
+      "A richer gradient in the home heart",
+      "Listen: each reciter shows his qira'ah (Hafs, Warsh, Qalun…), and you choose which one to hear",
+      "Listen: a YouTube search button when a reciter isn't in the list",
+      "The guided tour shows you which button to tap before opening each page, and ends with a little word for you",
+      "Recite from memory: the text no longer jumps up and down while you recite",
+      "At the end of a recitation, choose which missed words to mark in your mushaf (highlight or underline) to revise them later",
+      "My questions: \"All\" comes first",
+      "New in Adhkar: the opening and closing duas of the gathering, each with its source and grading",
+      "A \"Closing dua\" button at the end of every session, and the opening and closing duas on the Start page",
+      "A \"Finish the session\" button while memorizing. When you finish or cancel a session, you're offered the closing dua of the gathering"
     ],
     "fr": [
       "Page des prières : compte à rebours, notifications d'adhan, boussole de la qibla, mosquée la plus proche et horaires de la semaine",
@@ -146,7 +155,16 @@
       "Le surlignage des mots est moins haut, et les flèches de page pointent dans le bon sens en arabe",
       "Mode crayon : un toucher passe en plein écran, deux touchers ajoutent une marque",
       "Plein écran : la barre du haut du téléphone prend la couleur de la page",
-      "Un dégradé plus riche dans le cœur de l'accueil"
+      "Un dégradé plus riche dans le cœur de l'accueil",
+      "Écouter : chaque récitant affiche sa lecture (Hafs, Warsh, Qalun…), et vous choisissez laquelle écouter",
+      "Écouter : un bouton de recherche YouTube quand un récitant n'est pas dans la liste",
+      "La visite guidée montre quel bouton toucher avant d'ouvrir chaque page, et finit par un petit mot pour vous",
+      "Réciter de mémoire : le texte ne saute plus pendant que vous récitez",
+      "À la fin d'une récitation, choisissez les mots ratés à marquer dans votre mushaf (surligner ou souligner) pour les réviser",
+      "Mes questions : « Tout » vient en premier",
+      "Nouveau dans Adhkar : les invocations d'ouverture et de clôture de l'assemblée, chacune avec sa source et son degré",
+      "Un bouton « Invocation de clôture » à la fin de chaque séance, et les invocations d'ouverture et de clôture sur la page Commencer",
+      "Un bouton « Terminer la séance » pendant la mémorisation. Quand vous terminez ou annulez une séance, l'invocation de clôture de l'assemblée vous est proposée"
     ],
     "ar": [
       "صفحة الصلاة: العد التنازلي للصلاة القادمة، وتنبيهات الأذان، وبوصلة القبلة، وأقرب مسجد، ومواقيت الأسبوع",
@@ -211,7 +229,16 @@
       "تظليل الكلمة أقل ارتفاعًا، وأسهم الصفحات في الجلسات في الاتجاه الصحيح بالعربية",
       "وضع القلم: ضغطة للشاشة الكاملة، وضغطتان لإضافة علامة",
       "الشاشة الكاملة: شريط الهاتف العلوي بلون الصفحة",
-      "تدرّج أوضح في قلب الصفحة الرئيسية"
+      "تدرّج أوضح في قلب الصفحة الرئيسية",
+      "الاستماع: يظهر لكل قارئ قراءته (حفص، ورش، قالون…)، وتختار ما تسمعه",
+      "الاستماع: زر بحث في يوتيوب إن لم يكن القارئ في القائمة",
+      "الجولة التعريفية تُريك الزر الذي تضغطه قبل فتح كل صفحة، وتختم بكلمة لك",
+      "التسميع من الحفظ: لم يعد النص يقفز للأعلى والأسفل أثناء التلاوة",
+      "في نهاية التسميع، اختر الكلمات التي أخطأت فيها لتعليمها في مصحفك (تظليل أو تسطير) لمراجعتها",
+      "أسئلتي: «الكل» أولًا",
+      "جديد في الأذكار: دعاء استفتاح المجلس ودعاء ختمه، مع مصدر كل دعاء وحكمه",
+      "زر «دعاء ختم المجلس» في نهاية كل جلسة، ودعاء الاستفتاح والختم في صفحة ابدأ",
+      "زر «إنهاء الجلسة» أثناء الحفظ. وعند إنهاء الجلسة أو إلغائها يُعرض عليك دعاء ختم المجلس"
     ]
   }
 }
