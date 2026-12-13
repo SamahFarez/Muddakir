@@ -28,7 +28,8 @@
       "A fuller guided tour",
       "Warsh: in Al-Fatihah, each ayah now plays its own recitation (the basmala is not counted as an ayah in Warsh)",
       "Tajweed remarks after each recitation: madd, ghunnah, ikhfa, iqlab, idgham, qalqalah, and for Warsh naql and ibdal (a hamza Warsh drops)",
-      "Guided memorizing: phonetics under each ayah, and the word the reciter is reading lights up"
+      "Guided memorizing: phonetics under each ayah, and the word the reciter is reading lights up",
+      "Mushaf page colours: white, cream, old paper, black or warm night, in the Quran settings"
     ],
     "fr": [
       "Une IA qui écoute votre récitation (Hafs et Warsh) : chaque mot faux ou oublié en rouge, avec des remarques de tajwid, tout sur votre téléphone",
@@ -40,7 +41,8 @@
       "Une visite guidée plus complète",
       "Warsh : dans Al-Fatiha, chaque verset joue maintenant sa propre récitation (la basmala n'est pas comptée comme verset en Warsh)",
       "Remarques de tajwid après chaque récitation : madd, ghunna, ikhfaʾ, iqlab, idgham, qalqala, et pour Warsh naql et ibdal (la hamza que Warsh ne prononce pas)",
-      "Mémorisation guidée : la phonétique sous chaque verset, et le mot lu par le récitant s'illumine"
+      "Mémorisation guidée : la phonétique sous chaque verset, et le mot lu par le récitant s'illumine",
+      "Couleurs de la page du mushaf : blanc, crème, papier ancien, noir ou nuit chaude, dans les réglages du Coran"
     ],
     "ar": [
       "ذكاء اصطناعي يستمع إلى تلاوتك (حفص وورش): كل كلمة خاطئة أو ساقطة بالأحمر، مع ملاحظات التجويد، وكل ذلك على هاتفك",
@@ -52,7 +54,8 @@
       "جولة تعريفية أكمل",
       "ورش: في الفاتحة صارت كل آية تُقرأ بتلاوتها الصحيحة (البسملة ليست آية في ورش)",
       "ملاحظات التجويد بعد كل قراءة: المدود والغنة والإخفاء والإقلاب والإدغام والقلقلة، وفي ورش النقل والإبدال (الهمزة التي يُسقطها ورش)",
-      "الحفظ الموجَّه: النطق بالحروف اللاتينية تحت كل آية، وتُضاء الكلمة التي يقرؤها القارئ"
+      "الحفظ الموجَّه: النطق بالحروف اللاتينية تحت كل آية، وتُضاء الكلمة التي يقرؤها القارئ",
+      "ألوان صفحة المصحف: أبيض، كريمي، ورق قديم، أسود أو ليلي دافئ، من إعدادات صفحة القرآن"
     ]
   }
 }
