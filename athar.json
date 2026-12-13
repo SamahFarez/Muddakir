@@ -26,7 +26,8 @@
       "Listen: filter reciters by qira'ah",
       "Undo in the pencil mode",
       "A fuller guided tour",
-      "Warsh: in Al-Fatihah, each ayah now plays its own recitation (the basmala is not counted as an ayah in Warsh)"
+      "Warsh: in Al-Fatihah, each ayah now plays its own recitation (the basmala is not counted as an ayah in Warsh)",
+      "Tajweed remarks after each recitation: madd, ghunnah, ikhfa, iqlab, idgham, qalqalah, and for Warsh naql and ibdal (a hamza Warsh drops)"
     ],
     "fr": [
       "Une IA qui écoute votre récitation (Hafs et Warsh) : chaque mot faux ou oublié en rouge, avec des remarques de tajwid, tout sur votre téléphone",
@@ -36,7 +37,8 @@
       "Écouter : filtrer les récitants par lecture",
       "Annuler dans le mode crayon",
       "Une visite guidée plus complète",
-      "Warsh : dans Al-Fatiha, chaque verset joue maintenant sa propre récitation (la basmala n'est pas comptée comme verset en Warsh)"
+      "Warsh : dans Al-Fatiha, chaque verset joue maintenant sa propre récitation (la basmala n'est pas comptée comme verset en Warsh)",
+      "Remarques de tajwid après chaque récitation : madd, ghunna, ikhfaʾ, iqlab, idgham, qalqala, et pour Warsh naql et ibdal (la hamza que Warsh ne prononce pas)"
     ],
     "ar": [
       "ذكاء اصطناعي يستمع إلى تلاوتك (حفص وورش): كل كلمة خاطئة أو ساقطة بالأحمر، مع ملاحظات التجويد، وكل ذلك على هاتفك",
@@ -46,7 +48,8 @@
       "الاستماع: تصفية القرّاء حسب القراءة",
       "التراجع في وضع القلم",
       "جولة تعريفية أكمل",
-      "ورش: في الفاتحة صارت كل آية تُقرأ بتلاوتها الصحيحة (البسملة ليست آية في ورش)"
+      "ورش: في الفاتحة صارت كل آية تُقرأ بتلاوتها الصحيحة (البسملة ليست آية في ورش)",
+      "ملاحظات التجويد بعد كل قراءة: المدود والغنة والإخفاء والإقلاب والإدغام والقلقلة، وفي ورش النقل والإبدال (الهمزة التي يُسقطها ورش)"
     ]
   }
 }
