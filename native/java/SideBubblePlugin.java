@@ -1,6 +1,7 @@
 package com.hifzjourney.app;
 
 import android.content.Intent;
+import android.content.ComponentName;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -42,6 +43,30 @@ public class SideBubblePlugin extends Plugin {
         JSObject o = new JSObject();
         o.put("action", action);
         p.notifyListeners("mediaAction", o, true);
+    }
+
+
+    /* launcher icon follows the app theme: one activity-alias per theme */
+    @PluginMethod
+    public void setIcon(PluginCall call) {
+        String name = call.getString("name", "rose");
+        String[] all = {"rose", "blue", "green", "brown", "graphite"};
+        PackageManager pm = getContext().getPackageManager();
+        String pkg = getContext().getPackageName();
+        try {
+            for (int pass = 0; pass < 2; pass++) {
+                for (String n : all) {
+                    boolean on = n.equals(name);
+                    if ((pass == 0) != on) continue; /* enable the new icon first, then disable the others */
+                    ComponentName cn = new ComponentName(pkg, pkg + ".Icon" + Character.toUpperCase(n.charAt(0)) + n.substring(1));
+                    int want = on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+                    if (pm.getComponentEnabledSetting(cn) != want) pm.setComponentEnabledSetting(cn, want, PackageManager.DONT_KILL_APP);
+                }
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("icon", e);
+        }
     }
 
     @PluginMethod

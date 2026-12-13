@@ -64,5 +64,24 @@ for cls, info, label in [("WidgetStart", "qj_widget_start_info", "qj_w_start"), 
     )
 if widgets:
     m = m.replace("</application>", widgets + "    </application>", 1)
+
+# launcher icon follows the app theme: the launcher entry moves from MainActivity to one alias per theme
+import re
+if "IconRose" not in m:
+    m = re.sub(r'\s*<category android:name="android.intent.category.LAUNCHER"\s*/>', '', m, count=1)
+    aliases = ""
+    for t in ["rose", "blue", "green", "brown", "graphite"]:
+        T = t[0].upper() + t[1:]
+        ic = "ic_launcher" if t == "rose" else "ic_launcher_" + t
+        aliases += (
+            f'        <activity-alias android:name=".Icon{T}" android:targetActivity=".MainActivity" android:exported="true"\n'
+            f'            android:enabled="{"true" if t == "rose" else "false"}" android:icon="@mipmap/{ic}" android:roundIcon="@mipmap/{ic}_round" android:label="@string/app_name">\n'
+            '            <intent-filter>\n'
+            '                <action android:name="android.intent.action.MAIN" />\n'
+            '                <category android:name="android.intent.category.LAUNCHER" />\n'
+            '            </intent-filter>\n'
+            '        </activity-alias>\n'
+        )
+    m = m.replace("</application>", aliases + "    </application>", 1)
 open(mf, "w", encoding="utf-8").write(m)
 print("Native code added (side bubble + widgets). Files:", sorted(os.listdir(pkg)))
