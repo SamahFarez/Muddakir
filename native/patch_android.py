@@ -40,10 +40,18 @@ if "MediaNotif" not in m:
     m = m.replace("</application>", media + "    </application>", 1)
 if "BubbleReceiver" not in m:
     m = m.replace("</application>", recv + "    </application>", 1)
+if "AdhanService" not in m:
+    m = m.replace("<application", '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n'
+                  '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />\n'
+                  '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n'
+                  '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />\n'
+                  '    <uses-permission android:name="android.permission.WAKE_LOCK" />\n\n    <application', 1)
+    m = m.replace("</application>", '        <receiver android:name=".AdhanReceiver" android:exported="false" />\n'
+                  '        <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n    </application>', 1)
 widgets = ""
 for cls, info, label in [("WidgetStart", "qj_widget_start_info", "qj_w_start"), ("WidgetAdhkar", "qj_widget_adhkar_info", "qj_w_adhkar"),
                          ("WidgetProgress", "qj_widget_progress_info", "qj_w_progress"), ("WidgetTasbih", "qj_widget_tasbih_info", "qj_w_tasbih"),
-                         ("WidgetWird", "qj_widget_wird_info", "qj_w_wird"), ("WidgetListen", "qj_widget_listen_info", "qj_w_listen"), ("WidgetAyah", "qj_widget_ayah_info", "qj_w_ayah")]:
+                         ("WidgetWird", "qj_widget_wird_info", "qj_w_wird"), ("WidgetListen", "qj_widget_listen_info", "qj_w_listen"), ("WidgetAyah", "qj_widget_ayah_info", "qj_w_ayah"), ("WidgetPrayer", "qj_widget_prayer_info", "qj_w_prayer")]:
     if cls in m:
         continue
     widgets += (

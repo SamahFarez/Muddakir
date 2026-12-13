@@ -14,4 +14,6 @@
     <string name="qj_w_wird_desc">Where your daily wird stopped and the pages you read today. Tap to pick it up</string>
     <string name="qj_w_listen_desc">Play, pause or stop the Quran recitation from your home screen</string>
     <string name="qj_w_ayah_desc">An ayah or hadith every day. Tap the arrow for another</string>
+    <string name="qj_w_prayer">Muddakir · Prayer times</string>
+    <string name="qj_w_prayer_desc">The next prayer and the times of today. Tap refresh to update them for where you are now</string>
 </resources>
