@@ -6,7 +6,7 @@
   "icon": "athar-icon.png",
   "c1": "#8A5CDB",
   "c2": "#F4A9C8",
-  "version": "5.2",
+  "version": "5.4",
   "tagline": {
     "en": "Memorize the Quran, revise it, and remember Allah",
     "fr": "Mémorisez le Coran, révisez-le et souvenez-vous d'Allah",
@@ -19,43 +19,22 @@
   },
   "changes": {
     "en": [
-      "AI that listens to your recitation (Hafs and Warsh): each wrong or missed word in red, with tajweed remarks, all on your phone",
-      "Guided memorizing: listen, recite while looking, then without looking, then link to the ayahs before",
-      "My mistakes log in your profile, session by session",
-      "Backup: a daily automatic copy to your Google account, and a backup file you can keep anywhere",
-      "Listen: filter reciters by qira'ah",
-      "Undo in the pencil mode",
-      "A fuller guided tour",
-      "Warsh: in Al-Fatihah, each ayah now plays its own recitation (the basmala is not counted as an ayah in Warsh)",
-      "Tajweed remarks after each recitation: madd, ghunnah, ikhfa, iqlab, idgham, qalqalah, and for Warsh naql and ibdal (a hamza Warsh drops)",
-      "Guided memorizing: phonetics under each ayah, and the word the reciter is reading lights up",
-      "Mushaf page colours: white, cream, old paper, black or warm night, in the Quran settings"
+      "Revise a part of a surah: a hizb, half a hizb, a rubʿ or a thumun (Warsh), and continue next time where you stopped",
+      "Your daily wird in Today's list, with the pages you read",
+      "Scroll view without Arabic: easier to read, tap an ayah, text size",
+      "Backup note: open the file in فاصبر نفسك to bring your hifz there"
     ],
     "fr": [
-      "Une IA qui écoute votre récitation (Hafs et Warsh) : chaque mot faux ou oublié en rouge, avec des remarques de tajwid, tout sur votre téléphone",
-      "Mémorisation guidée : écouter, réciter en regardant, puis sans regarder, puis relier aux versets d'avant",
-      "Mon carnet d'erreurs dans le profil, séance par séance",
-      "Sauvegarde : une copie automatique chaque jour sur votre compte Google, et un fichier à garder où vous voulez",
-      "Écouter : filtrer les récitants par lecture",
-      "Annuler dans le mode crayon",
-      "Une visite guidée plus complète",
-      "Warsh : dans Al-Fatiha, chaque verset joue maintenant sa propre récitation (la basmala n'est pas comptée comme verset en Warsh)",
-      "Remarques de tajwid après chaque récitation : madd, ghunna, ikhfaʾ, iqlab, idgham, qalqala, et pour Warsh naql et ibdal (la hamza que Warsh ne prononce pas)",
-      "Mémorisation guidée : la phonétique sous chaque verset, et le mot lu par le récitant s'illumine",
-      "Couleurs de la page du mushaf : blanc, crème, papier ancien, noir ou nuit chaude, dans les réglages du Coran"
+      "Réviser une partie d'une sourate : un hizb, un demi-hizb, un rubʿ ou un thumun (Warsh), et reprendre la prochaine fois là où vous vous êtes arrêté",
+      "Votre wird du jour dans la liste d'aujourd'hui, avec les pages lues",
+      "Vue défilante sans arabe : plus lisible, toucher un verset, taille du texte",
+      "Sauvegarde : ouvrez le fichier dans فاصبر نفسك pour y importer votre hifz"
     ],
     "ar": [
-      "ذكاء اصطناعي يستمع إلى تلاوتك (حفص وورش): كل كلمة خاطئة أو ساقطة بالأحمر، مع ملاحظات التجويد، وكل ذلك على هاتفك",
-      "الحفظ الموجَّه: استمع، اقرأ وأنت تنظر، ثم دون نظر، ثم اربط بما قبلها",
-      "سجل الأخطاء في ملفك الشخصي، جلسةً بجلسة",
-      "النسخ الاحتياطي: نسخة تلقائية يومية إلى حساب Google، وملف تحفظه أينما شئت",
-      "الاستماع: تصفية القرّاء حسب القراءة",
-      "التراجع في وضع القلم",
-      "جولة تعريفية أكمل",
-      "ورش: في الفاتحة صارت كل آية تُقرأ بتلاوتها الصحيحة (البسملة ليست آية في ورش)",
-      "ملاحظات التجويد بعد كل قراءة: المدود والغنة والإخفاء والإقلاب والإدغام والقلقلة، وفي ورش النقل والإبدال (الهمزة التي يُسقطها ورش)",
-      "الحفظ الموجَّه: النطق بالحروف اللاتينية تحت كل آية، وتُضاء الكلمة التي يقرؤها القارئ",
-      "ألوان صفحة المصحف: أبيض، كريمي، ورق قديم، أسود أو ليلي دافئ، من إعدادات صفحة القرآن"
+      "مراجعة جزء من السورة: حزب أو نصف حزب أو ربع أو ثُمن (ورش)، ومتابعة المراجعة من حيث توقفت",
+      "وردك اليومي في قائمة اليوم مع عدد الصفحات التي قرأتها",
+      "تحسين عرض التمرير لغير الناطقين بالعربية",
+      "النسخة الاحتياطية: افتح الملف في «فاصبر نفسك» لنقل حفظك إليه"
     ]
   }
 }
