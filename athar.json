@@ -6,7 +6,7 @@
   "icon": "athar-icon.png",
   "c1": "#8A5CDB",
   "c2": "#F4A9C8",
-  "version": "5.4",
+  "version": "5.5",
   "tagline": {
     "en": "Memorize the Quran, revise it, and remember Allah",
     "fr": "Mémorisez le Coran, révisez-le et souvenez-vous d'Allah",
@@ -22,19 +22,25 @@
       "Revise a part of a surah: a hizb, half a hizb, a rubʿ or a thumun (Warsh), and continue next time where you stopped",
       "Your daily wird in Today's list, with the pages you read",
       "Scroll view without Arabic: easier to read, tap an ayah, text size",
-      "Backup note: open the file in فاصبر نفسك to bring your hifz there"
+      "Backup note: open the file in فاصبر نفسك to bring your hifz there",
+      "Start page: divide the surah and pick neighbouring hizb, half hizb, rubʿ or thumun to memorize or revise",
+      "Prayer times set automatically from the nearest mosque, with directions to it"
     ],
     "fr": [
       "Réviser une partie d'une sourate : un hizb, un demi-hizb, un rubʿ ou un thumun (Warsh), et reprendre la prochaine fois là où vous vous êtes arrêté",
       "Votre wird du jour dans la liste d'aujourd'hui, avec les pages lues",
       "Vue défilante sans arabe : plus lisible, toucher un verset, taille du texte",
-      "Sauvegarde : ouvrez le fichier dans فاصبر نفسك pour y importer votre hifz"
+      "Sauvegarde : ouvrez le fichier dans فاصبر نفسك pour y importer votre hifz",
+      "Page Démarrer : divisez la sourate et choisissez des hizb, demi-hizb, rubʿ ou thumun voisins à mémoriser ou réviser",
+      "Horaires de prière réglés automatiquement sur la mosquée la plus proche, avec l'itinéraire"
     ],
     "ar": [
       "مراجعة جزء من السورة: حزب أو نصف حزب أو ربع أو ثُمن (ورش)، ومتابعة المراجعة من حيث توقفت",
       "وردك اليومي في قائمة اليوم مع عدد الصفحات التي قرأتها",
       "تحسين عرض التمرير لغير الناطقين بالعربية",
-      "النسخة الاحتياطية: افتح الملف في «فاصبر نفسك» لنقل حفظك إليه"
+      "النسخة الاحتياطية: افتح الملف في «فاصبر نفسك» لنقل حفظك إليه",
+      "صفحة البدء: قسّم السورة واختر أحزابًا أو أنصافًا أو أرباعًا أو أثمانًا متجاورة للحفظ أو المراجعة",
+      "مواقيت الصلاة تُضبط تلقائيًا على أقرب مسجد، مع الطريق إليه"
     ]
   }
 }
