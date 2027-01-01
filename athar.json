@@ -19,13 +19,25 @@
   },
   "changes": {
     "en": [
-      "Sign in with Google to keep your data on all your devices (phone, tablet, website)"
+      "Sign in with Google to keep your data on all your devices (phone, tablet, website)",
+      "Reading your wird or any Quran page now counts: no more “Don't leave your Quran” warning",
+      "Sign in with Google on the first screen to get your data back on a new phone",
+      "Google account now required: your current data is saved to it and found on every device",
+      "Bigger, cleaner layout on tablets and computers; fixed the odd dark box on the website"
     ],
     "fr": [
-      "Connexion avec Google pour retrouver vos données sur tous vos appareils (téléphone, tablette, site)"
+      "Connexion avec Google pour retrouver vos données sur tous vos appareils (téléphone, tablette, site)",
+      "Lire votre wird ou une page du Coran compte maintenant : plus d'alerte « N'abandonnez pas votre Coran »",
+      "Connexion Google dès le premier écran pour retrouver vos données sur un nouveau téléphone",
+      "Compte Google maintenant obligatoire : vos données actuelles y sont gardées et retrouvées sur chaque appareil",
+      "Affichage plus grand et plus propre sur tablette et ordinateur ; corrigé le cadre sombre bizarre sur le site"
     ],
     "ar": [
-      "الدخول بحساب Google لتبقى بياناتك على كل أجهزتك (الهاتف واللوحي والموقع)"
+      "الدخول بحساب Google لتبقى بياناتك على كل أجهزتك (الهاتف واللوحي والموقع)",
+      "قراءة وردك أو أي صفحة من المصحف تُحتسب الآن: لا تنبيه «لا تهجر قرآنك»",
+      "الدخول بحساب Google من الشاشة الأولى لاسترجاع بياناتك على هاتف جديد",
+      "حساب Google صار إلزاميًا: تُحفظ فيه بياناتك الحالية وتجدها على كل جهاز",
+      "عرض أكبر وأوضح على اللوحي والحاسوب، وإصلاح الإطار الداكن الغريب في الموقع"
     ]
   }
 }
