@@ -1481,6 +1481,12 @@ html.qps .inkzoom{background-color:var(--qpaper)!important}html.qps .qpage::befo
 .qflip{display:block;margin:0 auto 8px;font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 12%,transparent);color:inherit;font-family:inherit}
 .qph0{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .qtrpage{width:100%;box-sizing:border-box;align-self:stretch}.qtrpage.solo{min-height:65vh}
+html.qps .qpage .qph,html.qps .qpage .qtr,html.qps .qpage .qread,html.qps .qpage .qa,html.qps .qpage .muted,html.qps .qpage .qbasm,html.qps .qtrpage,html.qps .qtrpage *{color:var(--qtxt)!important}
+html.qps .qpage .qtr,html.qps .qtrpage .qtr{opacity:.8}
+.qtrpage{color:var(--ink)}
+.gsopt .opt{display:flex!important;flex-direction:column;align-items:stretch;gap:6px}
+.gsopt .seg.full button,.gsopt .seg button{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25;font-size:12px;padding:7px 6px}
+.gsopt .seg button,.hseg button,.sheet .seg.full button{display:flex!important;align-items:center;justify-content:center;text-align:center;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
 </style>
 </head>
 <body>
@@ -1534,6 +1540,7 @@ html.qps .inkzoom{background-color:var(--qpaper)!important}html.qps .qpage::befo
 <div class="overlay onb" id="onb" role="dialog" aria-modal="true" aria-label="Welcome"></div>
 <canvas id="confetti"></canvas>
 
+<script src="firebase-config.js"></script>
 <script>
 "use strict";
 /* ---------- Quran data ---------- */
@@ -1662,7 +1669,7 @@ let docRef=null,saving=false,dirty=false,saveTimer=null,syncMode="device";
 function persist(){pushWidgetsSoon();
   state.bits=encode();
   try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}
-  if(docRef){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200);}
+  if(docRef){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flush,(window.GA&&GA.user)?6000:1200);}
 }
 async function flush(){
   if(!docRef||saving||!dirty) return;
@@ -1670,7 +1677,7 @@ async function flush(){
   try{await docRef.set(JSON.parse(JSON.stringify(state)));syncMode="cloud";}
   catch(e){const c=e&&e.code;if(c==="unavailable"||c==="resource_exhausted"){dirty=true;}else{docRef=null;syncMode="device";}}
   saving=false;
-  if(dirty&&docRef) saveTimer=setTimeout(flush,2500);
+  if(dirty&&docRef) saveTimer=setTimeout(flush,2500);try{gaRefresh();}catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){clearTimeout(saveTimer);flush();}});
 async function initCloud(){
@@ -1689,6 +1696,60 @@ async function initCloud(){
     }else if(state.updated){dirty=true;flush();}
   }catch(e){docRef=null;syncMode="device";}
 }
+
+/* ---------- Google account sync (Firebase): same data on the phone, the website, a tablet ----------
+   Config comes from www/firebase-config.js (window.MUDDAKIR_FIREBASE). Data: users/{uid} {updated,n,v} + users/{uid}/p/{0..n-1} {d: JSON part}. */
+var GA={ok:false,user:null,busy:false,at:0,err:"",fb:null};
+const FBV="11.10.0",FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
+function gaConf(){const c=window.MUDDAKIR_FIREBASE;return c&&c.apiKey&&c.projectId&&!/PASTE/.test(c.apiKey)?c:null;}
+async function gaLoad(){if(GA.fb) return GA.fb;const c=gaConf();if(!c) throw new Error("noconf");
+  const [A,U,F]=await Promise.all([import(FBU("app")),import(FBU("auth")),import(FBU("firestore"))]);
+  const app=A.initializeApp(c);const auth=IS_NATIVE?U.initializeAuth(app,{persistence:U.indexedDBLocalPersistence}):U.getAuth(app);
+  const db=F.getFirestore(app);GA.fb={A,U,F,app,auth,db};
+  U.onAuthStateChanged(auth,u=>{GA.user=u?{uid:u.uid,email:u.email,name:u.displayName,photo:u.photoURL}:null;if(u) gaConnect();else{docRef=null;syncMode="device";}gaRefresh();});
+  return GA.fb;}
+function gaRef(uid){const {F,db}=GA.fb;return {
+  async get(){const m=await F.getDoc(F.doc(db,"users",uid));if(!m.exists()) return {exists:false};const M=m.data(),parts=[];for(let i=0;i<(M.n||0);i++){const x=await F.getDoc(F.doc(db,"users",uid,"p",String(i)));parts.push(x.exists()?x.data().d:"");}
+    return {exists:true,data:()=>{try{return JSON.parse(parts.join(""));}catch(e){return {};}},updated:M.updated||0};},
+  async set(obj){const js=JSON.stringify(obj),SZ=700000,n=Math.max(1,Math.ceil(js.length/SZ));const b=F.writeBatch(db);
+    for(let i=0;i<n;i++) b.set(F.doc(db,"users",uid,"p",String(i)),{d:js.slice(i*SZ,(i+1)*SZ)});
+    b.set(F.doc(db,"users",uid),{updated:obj.updated||Date.now(),n,v:1,app:"muddakir"});await b.commit();GA.at=Date.now();state.gaAt=GA.at;try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}gaRefresh();}};}
+async function gaConnect(){if(!GA.user||!GA.fb) return;const uid=GA.user.uid,ref=gaRef(uid);GA.busy=true;GA.err="";gaRefresh();
+  try{const snap=await ref.get();docRef=ref;syncMode="cloud";
+    if(snap.exists){const remote=normalize(snap.data());const mine=state.gaUid===uid;
+      if(!mine&&(state.updated||0)&&(remote.updated||0)&&Math.abs((remote.updated||0)-(state.updated||0))>1000){GA.ask={remote};openSheet(gaAskSheet());}
+      else if((remote.updated||0)>(state.updated||0)) gaTake(remote,uid);
+      else if((state.updated||0)>(remote.updated||0)){state.gaUid=uid;dirty=true;flush();}
+      else{state.gaUid=uid;GA.at=Date.now();}}
+    else{state.gaUid=uid;state.updated=state.updated||Date.now();dirty=true;flush();}}
+  catch(e){GA.err=String(e&&e.code||e&&e.message||e);docRef=null;syncMode="device";}
+  GA.busy=false;gaRefresh();}
+function gaTake(remote,uid){state=remote;state.gaUid=uid;bits=decode(state.bits);try{applySkin();}catch(e){}S=computeStats();try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}GA.at=Date.now();renderAll();}
+function gaAskSheet(){return ()=>`<div class="sh-head"><div><h2>${LANG==="ar"?"أي البيانات نحتفظ بها؟":LANG==="fr"?"Quelles données garder ?":"Which data should we keep?"}</h2></div></div>
+  <div class="stack" style="gap:10px"><div class="muted" style="font-size:13.5px">${LANG==="ar"?"في حسابك بيانات من جهاز آخر، وفي هذا الجهاز بيانات أيضًا.":LANG==="fr"?"Votre compte contient déjà des données d'un autre appareil, et cet appareil aussi.":"Your account already has data from another device, and this device has data too."}</div>
+  <button class="btn primary" data-act="gatake">${LANG==="ar"?"استعمل بيانات الحساب":LANG==="fr"?"Utiliser les données du compte":"Use the account's data"}</button>
+  <button class="btn" data-act="gakeep">${LANG==="ar"?"احتفظ ببيانات هذا الجهاز":LANG==="fr"?"Garder les données de cet appareil":"Keep this device's data"}</button></div>`;}
+async function gaSignIn(){try{GA.busy=true;GA.err="";gaRefresh();const {U,auth}=await gaLoad();
+    if(IS_NATIVE){const P=window.Capacitor.Plugins.FirebaseAuthentication;if(!P) throw new Error("plugin");const r=await P.signInWithGoogle();const tok=r&&r.credential&&r.credential.idToken;if(!tok) throw new Error("cancel");await U.signInWithCredential(auth,U.GoogleAuthProvider.credential(tok));}
+    else{const pr=new U.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});await U.signInWithPopup(auth,pr);}}
+  catch(e){const m=String(e&&e.code||e&&e.message||e);if(!/cancel|closed-by-user|popup-closed/i.test(m)) GA.err=m;}
+  GA.busy=false;gaRefresh();}
+async function gaSignOut(){try{await flush();}catch(e){}try{if(IS_NATIVE&&window.Capacitor.Plugins.FirebaseAuthentication) await window.Capacitor.Plugins.FirebaseAuthentication.signOut();}catch(e){}
+  try{await GA.fb.U.signOut(GA.fb.auth);}catch(e){}docRef=null;syncMode="device";GA.user=null;gaRefresh();}
+function gaRefresh(){try{if(view==="settings"&&typeof setSub!=="undefined"&&setSub==="data") renderSettings();}catch(e){}}
+function gaCard(){const G=`<svg viewBox="0 0 48 48" width="18" height="18"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+  const T=(en,ar,fr)=>LANG==="ar"?ar:LANG==="fr"?fr:en;let body;
+  if(!gaConf()) body=`<div class="muted" style="font-size:13px">${T("Not set up in this version yet.","غير مُفعَّل في هذه النسخة بعد.","Pas encore activé dans cette version.")}</div>`;
+  else if(!GA.user) body=`<div class="muted" style="font-size:13px">${T("Sign in to keep your hifz, revisions and mistakes log on all your devices: phone, tablet and website.","سجّل الدخول لتبقى بيانات حفظك ومراجعتك وأخطائك على كل أجهزتك: الهاتف واللوحي والموقع.","Connectez-vous pour retrouver votre hifz, vos révisions et vos erreurs sur tous vos appareils : téléphone, tablette et site.")}</div>
+    <button class="btn gabtn" data-act="gain"${GA.busy?" disabled":""}>${G}${GA.busy?T("Signing in…","جارٍ الدخول…","Connexion…"):T("Sign in with Google","الدخول بحساب Google","Se connecter avec Google")}</button>`;
+  else body=`<div class="row" style="gap:10px;align-items:center">${GA.user.photo?`<img src="${esc(GA.user.photo)}" alt="" style="width:36px;height:36px;border-radius:50%" referrerpolicy="no-referrer">`:G}<div style="min-width:0;flex:1"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(GA.user.name||"")}</b><small class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(GA.user.email||"")}</small></div></div>
+    <div class="muted" style="font-size:12.5px">${GA.busy?T("Syncing…","جارٍ المزامنة…","Synchronisation…"):syncMode==="cloud"?T("Saved to your account","محفوظ في حسابك","Enregistré dans votre compte")+(GA.at||state.gaAt?` · <span class="num">${new Date(GA.at||state.gaAt).toLocaleTimeString(LANG==="ar"?"ar":LANG,{hour:"2-digit",minute:"2-digit"})}</span>`:""):T("Not synced","غير متزامن","Non synchronisé")}</div>
+    <div class="row" style="gap:8px"><button class="btn" style="flex:1" data-act="gasync">${T("Sync now","زامن الآن","Synchroniser")}</button><button class="btn" style="flex:1" data-act="gaout">${T("Sign out","خروج","Se déconnecter")}</button></div>`;
+  return `<div class="card stack" style="gap:10px"><h3>${T("Google account","حساب Google","Compte Google")}</h3>${body}${GA.err?`<div class="muted" style="font-size:12px;color:#e5484d">${esc(T("Problem: ","مشكلة: ","Problème : ")+GA.err)}</div>`:""}</div>`;}
+function gaAct(act){switch(act){case "gain":gaSignIn();return true;case "gaout":gaSignOut();return true;case "gasync":dirty=true;state.updated=Date.now();if(docRef) flush();else gaConnect();return true;
+  case "gatake":{const R=GA.ask&&GA.ask.remote;GA.ask=null;closeSheet();if(R) gaTake(R,GA.user.uid);return true;}
+  case "gakeep":GA.ask=null;closeSheet();state.gaUid=GA.user.uid;state.updated=Date.now();dirty=true;flush();return true;}return false;}
+if(gaConf()) setTimeout(()=>gaLoad().catch(()=>{}),1500);
 
 /* ---------- mutations ---------- */
 let undoSnap=null;
@@ -2788,7 +2849,7 @@ function renderSettings(){
   ${wxCard()}
   <div class="card stack" style="gap:10px"><h3>Study reminders</h3><p class="muted" style="margin:0;font-size:12.5px">Find your best time to study and set reminders for memorizing and revising.</p><button class="btn sm" data-nav="plan" style="align-self:flex-start">Plan &amp; reminders</button></div>
 `],widgets:["Home-screen widgets",`  ${IS_NATIVE?`<div class="card stack" style="gap:10px"><h3>Home-screen widgets</h3><div class="muted" style="font-size:13px">Touch and hold an empty spot on your home screen, tap Widgets, then look for Muddakir. Four widgets: Start (listen or revise), Adhkar (morning, evening or sleep, by the time of day), My hifz (progress, streak, today) and Tasbih (tap to count).</div></div>`:""}
-`],data:["Saving & data",`  ${IS_NATIVE?"":`<div class="card stack" style="gap:8px"><h3>On the website</h3><div class="muted" style="font-size:13px">Everything works on the website, saved on this phone. Reminders, the side bubble, widgets and the playback notification exist only in the Android app.</div></div>`}
+`],data:["Saving & data",`${gaCard()}  ${IS_NATIVE?"":`<div class="card stack" style="gap:8px"><h3>On the website</h3><div class="muted" style="font-size:13px">Everything works on the website, saved on this phone. Reminders, the side bubble, widgets and the playback notification exist only in the Android app.</div></div>`}
   <div class="card stack" style="gap:10px"><h3>Welcome tour</h3><div class="muted" style="font-size:13px">See the welcome again, change your level, or tell the app that what you marked was memorized before.</div><button class="btn" data-act="onbopen">Show the welcome again</button></div>
   <div class="card stack" style="gap:10px"><h3>Saving</h3><div class="muted" style="font-size:13.5px">${syncMode==="cloud"?"Saved to your Claude account, so it follows you across devices.":"Saved in this browser on this device."}</div>
 </div>
@@ -3815,6 +3876,7 @@ document.addEventListener("click",e=>{
   if(act&&act.charCodeAt(0)===113&&qrAct(act,b)) return;
   if(act&&act.startsWith("mp")&&mpAct(act,b)) return;
   if(act&&act.startsWith("tj")&&tjAct(act,b)) return;
+  if(act&&act.startsWith("ga")&&gaAct(act)) return;
   if(act&&act.startsWith("tr")&&trAct(act,b)) return;
   if(act&&act.startsWith("qz")&&qzAct(act,b)) return;
   switch(act){
@@ -4756,7 +4818,9 @@ function qFitBox(box,first,refKey){const lines=box.querySelectorAll(".ql");if(!l
   lines.forEach(l=>{if(l.scrollWidth>l.clientWidth+1) l.style.fontSize=(f*l.clientWidth/l.scrollWidth*.985)+"px";});}
 if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener("loadingdone",()=>{if(view==="quran") qrFit();});
 window.addEventListener("resize",()=>{clearTimeout(window.__qft);window.__qft=setTimeout(qrFit,120);});
-function qDark(){return state.skin!=="rose";}
+function qDark(){try{const r=document.documentElement,inl=r.style.getPropertyValue("--qpaper");if(inl) r.style.removeProperty("--qpaper");const v=getComputedStyle(r).getPropertyValue("--qpaper").trim();if(inl) r.style.setProperty("--qpaper",inl);
+  const c=qRGB(v);if(c) return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255<0.5;}catch(e){}return state.skin!=="rose";}
+function qRGB(v){v=String(v||"").trim();let m=v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m){let h=m[1];if(h.length===3) h=h.split("").map(x=>x+x).join("");return [0,2,4].map(i=>parseInt(h.substr(i,2),16));}m=v.match(/rgba?\(([^)]+)\)/);if(m){const a=m[1].split(/[ ,\/]+/).map(parseFloat);return a.slice(0,3);}return null;}
 /* mushaf page colours, chosen in the Quran settings: paper and ink, whatever the app theme */
 const QPS={auto:null,
   white:{bg:"#ffffff",ink:[22,20,28],dark:false,t:["White","أبيض","Blanc"]},
