@@ -34,6 +34,16 @@ jobs:
           if [ -n "$ANDROID_USER_HOME" ]; then mkdir -p "$ANDROID_USER_HOME" && cp keystore/debug.keystore "$ANDROID_USER_HOME/debug.keystore"; fi
       - run: npm install
       - run: npx cap add android
+      - name: Google sign-in (uses google-services.json from the repo root)
+        run: |
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/google-services.json
+            sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+            grep -q rgcfaIncludeGoogle android/variables.gradle && echo "Google sign-in enabled"
+          else
+            echo "No google-services.json yet: building without Google sign-in"
+            npm uninstall @capacitor-firebase/authentication firebase
+          fi
       - run: npx cap sync android
       - name: Use the app icon
         run: cp -r android-res/. android/app/src/main/res/
