@@ -1506,34 +1506,7 @@ html.qps .qpage .qtr,html.qps .qtrpage .qtr{opacity:.8}
 @media (min-width:960px){.app{max-width:820px}body{font-size:16px}}
 @media (min-width:1280px){.app{max-width:900px}}
 #onb,#onb *{scrollbar-width:none}#onb::-webkit-scrollbar,#onb *::-webkit-scrollbar{display:none}
-.qflipbox{position:fixed;z-index:40;pointer-events:none;perspective:2200px}
-.qbk,.qleaf{position:absolute;top:0;bottom:0;width:50%;z-index:4;pointer-events:none}
-.qbk img,.qlf img{width:100%;height:100%;object-fit:fill;display:block;background:var(--qfbg)}
-.qbk{background:var(--qfbg)}.qbkR{right:0}.qbkL{left:0}
-.qleaf{transform-style:preserve-3d;z-index:5}
-.qleafL{left:0;transform-origin:right center;animation:qflipL .66s cubic-bezier(.45,.05,.35,1) forwards}
-.qleafR{right:0;transform-origin:left center;animation:qflipR .66s cubic-bezier(.45,.05,.35,1) forwards}
-.qlf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--qfbg);overflow:hidden}
-.qlback{transform:rotateY(180deg)}
-.qsh{position:absolute;inset:0;pointer-events:none;opacity:0}
-.qleafL .qlfront .qsh{background:linear-gradient(to left,rgba(0,0,0,.35),transparent 45%);animation:qshade .66s ease forwards}
-.qleafL .qlback .qsh{background:linear-gradient(to right,rgba(0,0,0,.35),transparent 45%);animation:qshade2 .66s ease forwards}
-.qleafR .qlfront .qsh{background:linear-gradient(to right,rgba(0,0,0,.35),transparent 45%);animation:qshade .66s ease forwards}
-.qleafR .qlback .qsh{background:linear-gradient(to left,rgba(0,0,0,.35),transparent 45%);animation:qshade2 .66s ease forwards}
-@keyframes qflipL{0%{transform:rotateY(0)}100%{transform:rotateY(180deg)}}
-@keyframes qflipR{0%{transform:rotateY(0)}100%{transform:rotateY(-180deg)}}
-@keyframes qshade{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
-@keyframes qshade2{0%{opacity:1}50%{opacity:1}100%{opacity:0}}
-.qspread.flipping{box-shadow:0 18px 40px rgba(0,0,0,.25)}
-.qleaf{animation:none!important;transform:none!important}
-.qstrip{position:absolute;top:0;bottom:0;transform-style:preserve-3d}
-.qstrip .qlf{background-color:var(--qfbg);background-repeat:no-repeat}
-.qstrip .qsh{animation-duration:.78s!important}
-.qleaf2{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;z-index:5}.qlfL{left:0}.qlfR{right:0}
-.qst{position:absolute;top:0;height:100%;transform-style:preserve-3d;will-change:transform}
-.qfa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:var(--qfbg);background-repeat:no-repeat}
-.qbk2{transform:rotateY(180deg)}.qfa::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sd,0);pointer-events:none}
-.qbk{background-size:100% 100%;background-repeat:no-repeat}
+
 .qspread>img{height:auto!important;max-height:none!important;object-fit:contain;align-self:flex-start}
 @media (min-width:700px){.onbwel{justify-content:center}.onbwel .onbbody{flex:0 0 auto;padding:0}.onbwel .onbfoot{position:static;background:none;margin-top:36px;width:100%;max-width:420px;align-self:center}.onbwel .onbtop{position:absolute;top:0}}
 @media (min-width:960px){.sheet,html[dir="rtl"] .sheet{left:50%!important;right:auto!important}}
@@ -5102,35 +5075,6 @@ function qTrPage(d){if(d&&(!d.ays||!d.ays.length)&&d.first&&!d._ayl){d._ayl=1;co
   const tl=LANG==="fr"?"fr":"en",q=QR();
   return d.ays.map(([s,a])=>{const H=QTRC[s]||{},ph=(H.ph||[])[a-1]||"",tr=(H[tl]||[])[a-1]||"";return `<div class="qtrrow" dir="ltr"><b class="qnrn num">${a}</b><div style="flex:1;min-width:0">${q.ph!==false&&ph?`<div class="qph notr">${esc(ph)}</div>`:""}${q.tr!==false&&tr?`<div class="qtr notr">${esc(tr)}</div>`:""}</div></div>`;}).join("");}
 
-/* turning a leaf like a real mushaf: the left page lifts over the spine to the right (next), or the right page to the left (back) */
-function qBookFlip(d,old,nowSrc){const sp=document.querySelector(".qspread");if(!sp||old.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
-  /* DOM order: [right page, left page] */
-  const front=d>0?old[1]:old[0],under=d>0?old[0]:old[1],back=nowSrc||"";
-  const L=d>0,qp=document.getElementById("qpage")||sp,R0=sp.getBoundingClientRect(),R1=R0.width>50&&R0.height>50?R0:qp.getBoundingClientRect(),im0=sp.querySelector("img"),ih=im0&&im0.getBoundingClientRect().height>50?im0.getBoundingClientRect().height:R1.height,R={left:R1.left,top:R1.top,width:R1.width,height:ih};
-  QPG.flipping=true;sp.classList.add("flipping");
-  const box=document.createElement("div");box.className="qflipbox";box.style.cssText=`left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px`;
-  {const bg=document.documentElement.classList.contains("qps")?getComputedStyle(document.documentElement).getPropertyValue("--qpaper"):getComputedStyle(document.body).backgroundColor;box.style.setProperty("--qfbg",bg);}
-  const W=R.width/2,H=R.height,N=16,w=W/N;
-  const base=document.createElement("div");base.className="qbk "+(L?"qbkL":"qbkR");box.appendChild(base);/* under the lifting leaf: the new page when ready, plain paper until then */
-  const keep=document.createElement("div");keep.className="qbk "+(L?"qbkR":"qbkL");if(under) keep.style.backgroundImage=`url("${under}")`;box.appendChild(keep);
-  /* the leaf: N thin strips, each hinged on the previous one, so the page can bend softly */
-  const leaf=document.createElement("div");leaf.className="qleaf2 "+(L?"qlfL":"qlfR");box.appendChild(leaf);
-  let parent=leaf;const strips=[];
-  for(let k=0;k<N;k++){const st=document.createElement("div");st.className="qst";st.style.width=w+0.6+"px";
-    if(k===0) st.style[L?"right":"left"]="0";else st.style[L?"right":"left"]=(w)+"px";
-    st.style.transformOrigin=L?"right center":"left center";
-    const fx=L?-(W-(k+1)*w):-(k*w),bx=L?-(k*w):-(W-(k+1)*w);
-    st.innerHTML=`<div class="qfa qfr" style="${front?`background-image:url('${front}');`:""}background-size:${W}px ${H}px;background-position:${fx}px 0"></div><div class="qfa qbk2" style="${back?`background-image:url('${back}');`:""}background-size:${W}px ${H}px;background-position:${bx}px 0"></div>`;
-    parent.appendChild(st);strips.push(st);parent=st;}
-  const T=640,tn=()=>window.__qfT!=null?window.__qfT:performance.now(),t0=tn(),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,CURL=70;
-  function frame(){const p=Math.min(1,(tn()-t0)/T),e=ease(p),bend=Math.sin(Math.PI*p);
-    const base=180*e-CURL*bend*.45;let prev=0;
-    for(let k=0;k<N;k++){let phi=base+CURL*bend*(k/(N-1));phi=Math.max(0,Math.min(180,phi));const th=phi-prev;prev=phi;
-      strips[k].style.transform=`rotateY(${(L?1:-1)*th}deg)`;strips[k].style.setProperty('--sd',((1-Math.abs(Math.cos(phi*Math.PI/180)))*.45).toFixed(3));}
-    if(p>=.5) keep.style.display="none";
-    if(p<1) requestAnimationFrame(frame);else{box.remove();const s2=document.querySelector(".qspread");if(s2) s2.classList.remove("flipping");QPG.flipping=false;}}
-  document.body.appendChild(box);requestAnimationFrame(frame);
-  return {setBack(src,src2){if(src) box.querySelectorAll(".qbk2").forEach(el=>{el.style.backgroundImage=`url('${src}')`;});if(src2) base.style.backgroundImage=`url('${src2}')`;}};}
 /* ---------- book view: a real page curl you can hold and turn with the finger or the mouse ----------
    The leaf folds along the line halfway between its corner and the finger (like paper), its back shows the next page,
    with shadows at the fold. Drag it past the spine to turn it, let go before to put it back. */
@@ -5208,16 +5152,16 @@ function bkAuto(d){const S=bkStart(d,0,0);if(!S) return false;S.yc=S.H;S.C={x:d>
 /* dragging with the finger or the mouse */
 (function(){let st=null;
   document.addEventListener("pointerdown",e=>{if(!qSpread()||!qPageMode()||QBM.pick||BK.on) return;const q=e.target.closest&&e.target.closest("#qpage.spread");if(!q||e.target.closest("button,a")) return;
-    /* with the pencil on, drawing wins, except from the outer edges of the book, which still turn the page */
-    if(QINK.edit){const sp=document.querySelector(".qspread"),r=sp&&sp.getBoundingClientRect();if(!r) return;const edge=r.width*.07;if(!(e.clientX<r.left+edge||e.clientX>r.right-edge)) return;e.stopPropagation();}
     st={x:e.clientX,y:e.clientY,t:performance.now(),S:null,vx:0,lx:e.clientX,lt:performance.now()};},{passive:true,capture:true});
-  document.addEventListener("pointermove",e=>{if(!st) return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(QINK.edit) e.stopPropagation();
+  document.addEventListener("pointermove",e=>{if(!st) return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
     if(!st.S){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)) {if(Math.abs(dy)>14) st=null;return;}
       const sp=document.querySelector(".qspread");if(!sp){st=null;return;}const r=sp.getBoundingClientRect();
       st.S=bkStart(dx>0?1:-1,0,st.y-r.top);if(!st.S){st=null;return;}st.r=r;}
     const S=st.S,now=performance.now();st.vx=(e.clientX-st.lx)/Math.max(1,now-st.lt);st.lx=e.clientX;st.lt=now;
     bkMove(S,S.C.x+dx,S.C.y+dy);},{passive:true,capture:true});
   const up=e=>{if(!st) return;const s=st;st=null;if(!s.S) return;const S=s.S;
+    /* the click that follows a drag must not add a pencil mark or open full screen */
+    const eat=ev=>{ev.stopPropagation();ev.preventDefault();};document.addEventListener("click",eat,true);setTimeout(()=>document.removeEventListener("click",eat,true),350);
     const past=S.d>0?S.P.x>S.W:S.P.x<S.W,flick=S.d>0?s.vx>.45:s.vx<-.45,back=S.d>0?s.vx<-.3:s.vx>.3;
     bkEnd(S,(past&&!back)||flick);};
   document.addEventListener("pointerup",up,true);document.addEventListener("pointercancel",up,true);})();
