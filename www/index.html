@@ -5207,18 +5207,20 @@ function bkAuto(d){const S=bkStart(d,0,0);if(!S) return false;S.yc=S.H;S.C={x:d>
   setTimeout(()=>bkEnd(S,true),20);return true;}
 /* dragging with the finger or the mouse */
 (function(){let st=null;
-  document.addEventListener("pointerdown",e=>{if(!qSpread()||!qPageMode()||QINK.edit||QBM.pick||BK.on) return;const q=e.target.closest&&e.target.closest("#qpage.spread");if(!q||e.target.closest("button,a")) return;
-    st={x:e.clientX,y:e.clientY,t:performance.now(),S:null,vx:0,lx:e.clientX,lt:performance.now()};},{passive:true});
-  document.addEventListener("pointermove",e=>{if(!st) return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+  document.addEventListener("pointerdown",e=>{if(!qSpread()||!qPageMode()||QBM.pick||BK.on) return;const q=e.target.closest&&e.target.closest("#qpage.spread");if(!q||e.target.closest("button,a")) return;
+    /* with the pencil on, drawing wins, except from the outer edges of the book, which still turn the page */
+    if(QINK.edit){const sp=document.querySelector(".qspread"),r=sp&&sp.getBoundingClientRect();if(!r) return;const edge=r.width*.07;if(!(e.clientX<r.left+edge||e.clientX>r.right-edge)) return;e.stopPropagation();}
+    st={x:e.clientX,y:e.clientY,t:performance.now(),S:null,vx:0,lx:e.clientX,lt:performance.now()};},{passive:true,capture:true});
+  document.addEventListener("pointermove",e=>{if(!st) return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(QINK.edit) e.stopPropagation();
     if(!st.S){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)) {if(Math.abs(dy)>14) st=null;return;}
       const sp=document.querySelector(".qspread");if(!sp){st=null;return;}const r=sp.getBoundingClientRect();
       st.S=bkStart(dx>0?1:-1,0,st.y-r.top);if(!st.S){st=null;return;}st.r=r;}
     const S=st.S,now=performance.now();st.vx=(e.clientX-st.lx)/Math.max(1,now-st.lt);st.lx=e.clientX;st.lt=now;
-    bkMove(S,S.C.x+dx,S.C.y+dy);},{passive:true});
+    bkMove(S,S.C.x+dx,S.C.y+dy);},{passive:true,capture:true});
   const up=e=>{if(!st) return;const s=st;st=null;if(!s.S) return;const S=s.S;
     const past=S.d>0?S.P.x>S.W:S.P.x<S.W,flick=S.d>0?s.vx>.45:s.vx<-.45,back=S.d>0?s.vx<-.3:s.vx>.3;
     bkEnd(S,(past&&!back)||flick);};
-  document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);})();
+  document.addEventListener("pointerup",up,true);document.addEventListener("pointercancel",up,true);})();
 
 function qPageHTML(){const q=QR(),d=QPG.d,n=QPG.n||q.page||1,m=qMus();const s=d?d.first[0]:q.s,juz=d?d.juz:juzOf(OFF[s]);
   let body;if(QPG.err) body=`<div class="muted" style="text-align:center;padding:40px 10px">Couldn't load this page. Check your internet connection.</div><button class="btn sm" data-act="qretry" style="display:block;margin:0 auto">Try again</button>`;
