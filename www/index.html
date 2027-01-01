@@ -1589,7 +1589,9 @@ function ago(k){const n=daysSince(k),m=Math.round(n/30);
   if(LANG==="ar"){if(n===Infinity) return "لم تُراجع";if(n<=0) return "اليوم";if(n===1) return "أمس";if(n<30) return "منذ "+n+(n<=10?" أيام":" يومًا");return "منذ "+(m===1?"شهر":m===2?"شهرين":m+" أشهر");}
   if(LANG==="fr"){if(n===Infinity) return "jamais";if(n<=0) return "aujourd'hui";if(n===1) return "hier";if(n<30) return "il y a "+n+" jours";return "il y a "+m+" mois";}
   if(n===Infinity) return "never";if(n<=0) return "today";if(n===1) return "yesterday";if(n<30) return n+" days ago";return m+(m===1?" month ago":" months ago");}
-function active(k){const d=state.days[k];return !!(state.frozen&&state.frozen[k])||(!!d&&((d.a||0)>0||(d.r||0)>0||(d.n||0)>0));}
+function active(k){const d=state.days[k];return !!(state.frozen&&state.frozen[k])||(!!d&&((d.a||0)>0||(d.r||0)>0||(d.n||0)>0||(d.q||0)>0))||!!(state.wird&&state.wird.log&&state.wird.log[k]>0);}
+/* reading the Quran counts: 20 s on the mushaf (page or scroll) or in Recite marks the day as a Quran day */
+setInterval(()=>{try{if(document.hidden) return;if(!(view==="quran"||(typeof TR!=="undefined"&&TR.on))) return;const k=today(),d=state.days[k]||(state.days[k]={a:0,r:0});if(!d.q){d.q=1;persist();}}catch(e){}},20000);
 function lastActiveKey(){const d=new Date();for(let i=0;i<400;i++){const k=keyOf(d);if(active(k)&&!(state.frozen&&state.frozen[k])) return k;d.setDate(d.getDate()-1);}return null;}
 function streak(){const d=new Date();if(!active(keyOf(d))) d.setDate(d.getDate()-1);let n=0;while(active(keyOf(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function bestStreak(){const ks=Object.keys(state.days).filter(active).sort();let best=0,run=0,prev=null;for(const k of ks){run=prev&&daysSince(prev)-daysSince(k)===1?run+1:1;best=Math.max(best,run);prev=k;}return best;}
