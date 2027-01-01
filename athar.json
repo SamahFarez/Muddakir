@@ -6,7 +6,7 @@
   "icon": "athar-icon.png",
   "c1": "#8A5CDB",
   "c2": "#F4A9C8",
-  "version": "5.5",
+  "version": "5.7",
   "tagline": {
     "en": "Memorize the Quran, revise it, and remember Allah",
     "fr": "Mémorisez le Coran, révisez-le et souvenez-vous d'Allah",
@@ -19,25 +19,13 @@
   },
   "changes": {
     "en": [
-      "Two pages like a real mushaf on tablets and laptops",
-      "Facing page: meaning and phonetics next to the Arabic page",
-      "Revision quiz like a teacher: start of ayah, continue from, middle",
-      "No dhikr pop-ups in the mushaf, adhkar or while memorizing",
-      "Cleaner Listen page and better layout on big screens"
+      "Sign in with Google to keep your data on all your devices (phone, tablet, website)"
     ],
     "fr": [
-      "Deux pages comme un vrai mushaf sur tablette et ordinateur",
-      "Page en face : sens et phonétique à côté de la page arabe",
-      "Quiz de révision comme un enseignant : début du verset, continuer après, milieu",
-      "Plus de bulles de dhikr dans le mushaf, les adhkar ou pendant la mémorisation",
-      "Page Écouter plus claire et meilleur affichage sur grand écran"
+      "Connexion avec Google pour retrouver vos données sur tous vos appareils (téléphone, tablette, site)"
     ],
     "ar": [
-      "صفحتان كالمصحف على اللوحي والحاسوب",
-      "الصفحة المقابلة: المعنى والنطق بجانب الصفحة العربية",
-      "اختبار المراجعة كالمعلّم: بداية الآية، أكمل من، الوسط",
-      "لا فقاعات ذكر في المصحف والأذكار وأثناء الحفظ",
-      "صفحة استماع أوضح وعرض أفضل على الشاشات الكبيرة"
+      "الدخول بحساب Google لتبقى بياناتك على كل أجهزتك (الهاتف واللوحي والموقع)"
     ]
   }
 }
