@@ -1,10 +1,9 @@
-/* Muddakir: Google account sync settings.
-   Replace the 2 PASTE values with the ones from Firebase: Project settings > Your apps > your Web app (</>) > SDK setup and configuration > Config. Keep the quotes. */
+/* Muddakir: Google account sync settings (Firebase project muddakir-d352f). */
 window.MUDDAKIR_FIREBASE = {
-  apiKey: "PASTE_apiKey_HERE",
+  apiKey: "AIzaSyABlbnfQ6VQOTLqOWQyakWPKsD4QkkJaPo",
   authDomain: "muddakir-d352f.firebaseapp.com",
   projectId: "muddakir-d352f",
   storageBucket: "muddakir-d352f.firebasestorage.app",
   messagingSenderId: "522505782449",
-  appId: "PASTE_appId_HERE"
+  appId: "1:522505782449:web:ef73db0a5a070ac523ce90"
 };
