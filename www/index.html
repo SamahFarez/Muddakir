@@ -604,7 +604,7 @@ input[type=time]{background:var(--card2);border:1px solid var(--line);border-rad
   .sess-in,.onbin-wrap{max-width:640px}
   .ubody{max-height:none}
 }
-  @media (min-width:960px){.hero{max-width:560px;width:100%;margin-inline:auto}}
+  @media (min-width:700px){.hero{max-width:620px;width:100%;margin-inline:auto}}
 @media (min-width:1280px){.app{max-width:860px}}
 
 /* ---------- Quran reader ---------- */
@@ -1369,11 +1369,11 @@ html[dir="rtl"] .thand.g-swipe{animation-name:hswipe-r}@keyframes hswipe-r{0%,10
 .gs .pw{border-radius:6px;padding:0 2px;transition:background .15s}
 .gstools .btn.on{border-color:var(--accent);color:var(--accent)}
 .qpsw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.qps{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:inherit}
-.qps.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.qpsb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:inherit}
+.qpsb.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
 .qpsp{width:100%;height:58px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid rgba(128,128,128,.25)}
 .qpsp b{font-size:15px;line-height:1}.qpsp i{display:block;width:75%;height:2px;border-radius:2px;opacity:.55}
-.qps small{font-size:11.5px;font-weight:600}
+.qpsb small{font-size:11.5px;font-weight:600}
 html.qps .qpage{color:var(--qtxt)}html.qps .qpage .qw,html.qps .qpage .wl{color:var(--qtxt)}
 html.qps .qpage,html.qps body.qzen .qpage{background:var(--qpaper)!important;color:var(--qtxt)!important}html.qps .qpage .glyph,html.qps .qpage .ln{color:var(--qtxt)}
 html.qps .inkzoom{background-color:var(--qpaper)!important}html.qps .qpage::before,html.qps .qpage::after{display:none!important}
@@ -1493,6 +1493,19 @@ html.qps .qpage .qtr,html.qps .qtrpage .qtr{opacity:.8}
 #gareq{position:fixed;inset:0;z-index:9000;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px}
 .garin{max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center}.garin h2{margin:0}.garin p{margin:0;font-size:14px;line-height:1.55}
 .garlogo{font-size:46px;color:var(--accent);line-height:1.2}.garbtn{margin-top:8px;padding:13px;font-size:15px}.garerr{font-size:12.5px;color:#e5484d}
+/* tablets and big screens: use the room instead of the phone column */
+@media (min-width:700px){
+  body{font-size:16px}
+  .app{max-width:760px;padding-inline:28px}
+  .card{padding:18px 20px}
+  h2{font-size:1.35em}
+  .nav .in{max-width:640px;margin:0 auto}
+  .sheet{max-width:640px;margin-inline:auto;left:0;right:0}
+}
+@media (min-width:700px) and (max-width:959px){.app{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)}}
+@media (min-width:960px){.app{max-width:820px}body{font-size:16px}}
+@media (min-width:1280px){.app{max-width:900px}}
+#onb,#onb *{scrollbar-width:none}#onb::-webkit-scrollbar,#onb *::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -5308,7 +5321,7 @@ function qrOptsSheet(){return ()=>{const q=QR(),pm=qPageMode(),seg=(act,cur,opts
    <div><div class="eyebrow" style="margin-bottom:6px">Layout</div>${seg("qview",pm?"page":"scroll",[["page","Mushaf page"],["scroll","Scroll"]])}</div>
    ${pm?`<div><div class="eyebrow" style="margin-bottom:6px">${LANG==="ar"?"الصفحة المقابلة":LANG==="fr"?"Page en face":"Facing page"}</div>${seg("qface",q.face==="tr"?"tr":"next",[["next",LANG==="ar"?"الصفحة التالية":LANG==="fr"?"Page suivante":"Next page"],["tr",LANG==="ar"?"المعنى والنطق":LANG==="fr"?"Sens et phonétique":"Meaning and phonetics"]])}<div class="muted" style="font-size:11.5px;margin-top:6px">${LANG==="ar"?"على اللوحي والحاسوب تظهر صفحتان كالمصحف. على الهاتف اضغط «المعنى والنطق» فوق الصفحة.":LANG==="fr"?"Sur tablette et ordinateur, deux pages comme un livre. Sur téléphone, touchez « Sens et phonétique » au-dessus de la page.":"On tablets and laptops you see two pages like a book. On phones, tap “Meaning and phonetics” above the page."}</div></div>`:""}
    ${pm?`<div><div class="eyebrow" style="margin-bottom:6px">${LANG==="ar"?"ألوان الصفحة":LANG==="fr"?"Couleurs de la page":"Page colours"}</div><div class="qpsw">${Object.keys(QPS).map(k=>{const P2=QPS[k],cur=(q.pst||"auto")===k;const bg=P2?P2.bg:(qDark()?"#141a33":"#ffffff"),ink=P2?`rgb(${P2.ink.join(",")})`:(qDark()?"rgb(243,238,251)":"rgb(34,24,52)");const t=P2?P2.t[LANG==="ar"?1:LANG==="fr"?2:0]:(LANG==="ar"?"مع الثيم":LANG==="fr"?"Avec le thème":"With the theme");
-     return `<button class="qps${cur?" on":""}" data-act="qpst" data-v="${k}"><span class="qpsp" style="background:${bg};color:${ink}"><b class="ar">بسم الله</b><i style="background:${ink}"></i><i style="background:${ink};width:60%"></i></span><small>${t}</small></button>`;}).join("")}</div><div class="muted" style="font-size:11.5px;margin-top:6px">${LANG==="ar"?"الورق ولون الكتابة لصفحة المصحف، أيًّا كان ثيم التطبيق. ألوان مصحف التجويد تبقى كما هي.":LANG==="fr"?"Le papier et la couleur de l'écriture de la page, quel que soit le thème de l'application. Les couleurs du mushaf tajwid restent.":"The paper and the writing colour of the page, whatever the app theme. The colours of the tajweed mushaf stay."}</div></div>`:""}
+     return `<button class="qpsb${cur?" on":""}" data-act="qpst" data-v="${k}"><span class="qpsp" style="background:${bg};color:${ink}"><b class="ar">بسم الله</b><i style="background:${ink}"></i><i style="background:${ink};width:60%"></i></span><small>${t}</small></button>`;}).join("")}</div><div class="muted" style="font-size:11.5px;margin-top:6px">${LANG==="ar"?"الورق ولون الكتابة لصفحة المصحف، أيًّا كان ثيم التطبيق. ألوان مصحف التجويد تبقى كما هي.":LANG==="fr"?"Le papier et la couleur de l'écriture de la page, quel que soit le thème de l'application. Les couleurs du mushaf tajwid restent.":"The paper and the writing colour of the page, whatever the app theme. The colours of the tajweed mushaf stay."}</div></div>`:""}
    ${pm?`<div class="muted" style="font-size:12px;text-align:center;margin-top:-4px">Tap the page once to hide everything and read in full screen. Tap again to bring the bars back.</div>`:""}
    ${pm?"":`<div class="qsize"><span><b>Text size</b></span><div class="row" style="gap:8px;align-items:center"><button class="iconbtn" data-act="qfs" data-d="-2" aria-label="Smaller text" style="font-size:13px;font-weight:700">A−</button><span class="num" style="min-width:28px;text-align:center">${q.fs}</span><button class="iconbtn" data-act="qfs" data-d="2" aria-label="Bigger text" style="font-size:17px;font-weight:700">A+</button></div></div>
    ${LANG!=="ar"?sw("noar",!!state.noAr,"Hide the Arabic text","Show only the phonetics and the meaning")+sw("qph",!!q.ph,"How to pronounce each ayah","Phonetics in Latin letters")+sw("qtr",!!q.tr,"Meaning under each ayah",LANG==="fr"?"In French":"In English"):""}`}
