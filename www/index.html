@@ -1487,6 +1487,7 @@ html.qps .qpage .qtr,html.qps .qtrpage .qtr{opacity:.8}
 .gsopt .opt{display:flex!important;flex-direction:column;align-items:stretch;gap:6px}
 .gsopt .seg.full button,.gsopt .seg button{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25;font-size:12px;padding:7px 6px}
 .gsopt .seg button,.hseg button,.sheet .seg.full button{display:flex!important;align-items:center;justify-content:center;text-align:center;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
+.onbga.bottom{margin-top:12px;border-top:0;padding-top:0;gap:6px}.onbin-wrap:has(.onblang) .onbdots{visibility:hidden}.onblang{position:absolute;top:calc(env(safe-area-inset-top) + 14px);inset-inline-end:14px;display:flex;gap:4px;z-index:3}.onblang button{min-width:34px;height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:12px;font-weight:700;font-family:inherit}.onblang button.on{background:var(--accent);border-color:var(--accent);color:#fff}.onbga{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);text-align:center}.gabtn{display:flex;align-items:center;justify-content:center;gap:10px}
 </style>
 </head>
 <body>
@@ -1718,6 +1719,8 @@ function gaRef(uid){const {F,db}=GA.fb;return {
     b.set(F.doc(db,"users",uid),{updated:obj.updated||Date.now(),n,v:1,app:"muddakir"});await b.commit();GA.at=Date.now();state.gaAt=GA.at;try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}gaRefresh();}};}
 async function gaConnect(){if(!GA.user||!GA.fb) return;const uid=GA.user.uid,ref=gaRef(uid);GA.busy=true;GA.err="";gaRefresh();
   try{const snap=await ref.get();docRef=ref;syncMode="cloud";
+    if(GA.fromOnb&&onbOpen()){GA.fromOnb=false;if(snap.exists){gaTake(normalize(snap.data()),uid);const o=document.getElementById("onb");if(o) o.classList.remove("open");ONB_BASE=false;if(!state.onb) state.onb=1;try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}renderAll();go("home");toast(LANG==="ar"?"مرحبًا بعودتك، استُرجعت بياناتك":LANG==="fr"?"Bon retour, vos données sont récupérées":"Welcome back, your data is restored");}
+      else{state.gaUid=uid;toast(LANG==="ar"?"لا توجد بيانات محفوظة بعد في هذا الحساب، لنبدأ":LANG==="fr"?"Pas encore de données dans ce compte, commençons":"No saved data in this account yet, let's begin");}GA.busy=false;gaRefresh();return;}
     if(snap.exists){const remote=normalize(snap.data());const mine=state.gaUid===uid;
       if(!mine&&(state.updated||0)&&(remote.updated||0)&&Math.abs((remote.updated||0)-(state.updated||0))>1000){GA.ask={remote};openSheet(gaAskSheet());}
       else if((remote.updated||0)>(state.updated||0)) gaTake(remote,uid);
@@ -1726,7 +1729,7 @@ async function gaConnect(){if(!GA.user||!GA.fb) return;const uid=GA.user.uid,ref
     else{state.gaUid=uid;state.updated=state.updated||Date.now();dirty=true;flush();}}
   catch(e){GA.err=String(e&&e.code||e&&e.message||e);docRef=null;syncMode="device";}
   GA.busy=false;gaRefresh();}
-function gaTake(remote,uid){state=remote;state.gaUid=uid;bits=decode(state.bits);try{applySkin();}catch(e){}S=computeStats();try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}GA.at=Date.now();renderAll();}
+function gaTake(remote,uid){state=remote;state.gaUid=uid;bits=decode(state.bits);try{applySkin();}catch(e){}S=computeStats();try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}GA.at=Date.now();if(state.onb&&onbOpen()){document.getElementById("onb").classList.remove("open");ONB_BASE=false;}renderAll();}
 function gaAskSheet(){return ()=>`<div class="sh-head"><div><h2>${LANG==="ar"?"أي البيانات نحتفظ بها؟":LANG==="fr"?"Quelles données garder ?":"Which data should we keep?"}</h2></div></div>
   <div class="stack" style="gap:10px"><div class="muted" style="font-size:13.5px">${LANG==="ar"?"في حسابك بيانات من جهاز آخر، وفي هذا الجهاز بيانات أيضًا.":LANG==="fr"?"Votre compte contient déjà des données d'un autre appareil, et cet appareil aussi.":"Your account already has data from another device, and this device has data too."}</div>
   <button class="btn primary" data-act="gatake">${LANG==="ar"?"استعمل بيانات الحساب":LANG==="fr"?"Utiliser les données du compte":"Use the account's data"}</button>
@@ -1738,7 +1741,8 @@ async function gaSignIn(){try{GA.busy=true;GA.err="";gaRefresh();const {U,auth}=
   GA.busy=false;gaRefresh();}
 async function gaSignOut(){try{await flush();}catch(e){}try{if(IS_NATIVE&&window.Capacitor.Plugins.FirebaseAuthentication) await window.Capacitor.Plugins.FirebaseAuthentication.signOut();}catch(e){}
   try{await GA.fb.U.signOut(GA.fb.auth);}catch(e){}docRef=null;syncMode="device";GA.user=null;gaRefresh();}
-function gaRefresh(){try{if(view==="settings"&&typeof setSub!=="undefined"&&setSub==="data") renderSettings();}catch(e){}}
+function onbOpen(){const o=document.getElementById("onb");return !!(o&&o.classList.contains("open"));}
+function gaRefresh(){try{if(onbOpen()&&typeof renderOnb==="function"&&ONB_STEPS[ONB.step]==="welcome") renderOnb();}catch(e){}try{if(view==="settings"&&typeof setSub!=="undefined"&&setSub==="data") renderSettings();}catch(e){}}
 function gaCard(){const G=`<svg viewBox="0 0 48 48" width="18" height="18"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
   const T=(en,ar,fr)=>LANG==="ar"?ar:LANG==="fr"?fr:en;let body;
   if(!gaConf()) body=`<div class="muted" style="font-size:13px">${T("Not set up in this version yet.","غير مُفعَّل في هذه النسخة بعد.","Pas encore activé dans cette version.")}</div>`;
@@ -3870,7 +3874,7 @@ function applySkin(){try{applyQPS();}catch(e){}setTimeout(()=>{try{pushWidgetsSo
   document.documentElement.dataset.skin=state.skin==="rose"?"rose":"midnight";document.documentElement.dataset.theme=state.theme||"rose";
   try{const m=document.querySelector('meta[name="theme-color"]');if(m) m.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||m.content;}catch(e){}if(document.getElementById("themeBtn")) themeIcon();}
 document.addEventListener("click",e=>{
-  {const ob=e.target.closest("#onb [data-act]");if(ob){if(ob.dataset.act.startsWith("mp")){mpAct(ob.dataset.act,ob);return;}onbAct(ob.dataset.act,ob);return;}}
+  {const ob=e.target.closest("#onb [data-act]");if(ob){if(ob.dataset.act.startsWith("mp")){mpAct(ob.dataset.act,ob);return;}if(ob.dataset.act==="gain"){if(!gaConf()){toast(LANG==="ar"?"الدخول بحساب Google يعمل في التطبيق وعلى الموقع":LANG==="fr"?"La connexion Google marche dans l'application et sur le site":"Google sign-in works in the app and on the website");return;}GA.fromOnb=true;gaSignIn();return;}onbAct(ob.dataset.act,ob);return;}}
   const nav=e.target.closest("[data-nav]");if(nav){closeSheet();if(nav.dataset.nav==="settings"){setSub=nav.dataset.sub||null;SETDIRECT=!!(nav.dataset.sub&&view!=="settings");renderSettings();}go(nav.dataset.nav);return;}
   const petal=e.target.closest(".petal");if(petal){openSheet(juzSheet(+petal.dataset.juz));return;}
   const b=e.target.closest("[data-act]");if(!b) return;
@@ -5422,8 +5426,7 @@ function onbIll(k){
 }
 function renderOnb(){
   const el=document.getElementById("onb");const st=ONB_STEPS[ONB.step];let body="",next="Next",canSkip=false;
-  if(st==="welcome"){body=`<div class="onbhero">${RQ_BIG}<div class="ar onbayah">وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ</div><p class="muted" style="margin:0">And We have certainly made the Quran easy to remember, so is there anyone who will remember? <span class="notr">(54:17)</span></p></div>
-    <div class="field"><label>Language</label><div class="seg full">${[["en","English"],["fr","Français"],["ar","العربية"]].map(([k,n])=>`<button class="notr${LANG===k?" on":""}" data-act="onblang" data-v="${k}">${n}</button>`).join("")}</div></div>`;next="Bismillah, let's begin";}
+  if(st==="welcome"){body=`<div class="onblang">${[["en","EN"],["fr","FR"],["ar","ع"]].map(([k,n])=>`<button class="notr${LANG===k?" on":""}" data-act="onblang" data-v="${k}">${n}</button>`).join("")}</div><div class="onbhero">${RQ_BIG}<div class="ar onbayah">وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ</div><p class="muted" style="margin:0">And We have certainly made the Quran easy to remember, so is there anyone who will remember? <span class="notr">(54:17)</span></p></div>`;next="Bismillah, let's begin";}
   else if(st==="sleep"){const bt=state.sleepAt||"23:00",ev=(state.adkRem.evening||{}).time||"17:30";
     body=`<h2>Your evening</h2><p class="muted">We'll remind you of the evening adhkar, and of Surah Al-Mulk and the sleep adhkar before you sleep.</p>
     <div class="field"><label>I usually go to sleep at</label><input id="onbsleep" type="time" class="lsel tin" value="${bt}"></div>
@@ -5461,7 +5464,7 @@ function renderOnb(){
   const tot=ONB_STEPS.length;
   el.innerHTML=`<div class="onbin-wrap"><div class="onbtop">${ONB.step>0?`<button class="backlink" data-act="onbback"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg> Back</button>`:"<span></span>"}<div class="onbdots">${ONB_STEPS.map((x,i)=>`<i class="${i===ONB.step?"on":i<ONB.step?"done":""}"></i>`).join("")}</div>${canSkip?`<button class="btn sm ghost" data-act="onbskip">Skip</button>`:"<span></span>"}</div>
    <div class="onbbody">${body}</div>
-   <div class="onbfoot">${st==="done"?`<button class="btn primary onbnext" data-act="onbtour">Show me around</button><button class="btn ghost onbnext" data-act="onbnext" style="margin-top:8px">Skip, start my journey</button>`:next?`<button class="btn primary onbnext" data-act="onbnext">${next}</button>`:""}</div></div>`;
+   <div class="onbfoot">${st==="done"?`<button class="btn primary onbnext" data-act="onbtour">Show me around</button><button class="btn ghost onbnext" data-act="onbnext" style="margin-top:8px">Skip, start my journey</button>`:next?`<button class="btn primary onbnext" data-act="onbnext">${next}</button>${st==="welcome"?`<div class="onbga bottom"><div class="muted" style="font-size:13px">${LANG==="ar"?"لديك حساب من قبل؟":LANG==="fr"?"Vous utilisez déjà Muddakir ?":"Already using Muddakir?"}</div><button class="btn gabtn" data-act="gain"${GA.busy?" disabled":""}><svg viewBox="0 0 48 48" width="18" height="18"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>${GA.busy?(LANG==="ar"?"جارٍ الدخول…":LANG==="fr"?"Connexion…":"Signing in…"):(LANG==="ar"?"الدخول بحساب Google":LANG==="fr"?"Se connecter avec Google":"Sign in with Google")}</button>${GA.err?`<div class="muted" style="font-size:12px;color:#e5484d">${esc(GA.err)}</div>`:""}</div>`:""}`:""}</div></div>`;
   if(LANG!=="en") trTree(el);
   const nm=document.getElementById("onbnm");if(nm) nm.addEventListener("input",e=>{state.name=e.target.value.trim().slice(0,30);});
 }
