@@ -111,7 +111,7 @@ public class SideBubblePlugin extends Plugin {
                 for (String n : all) {
                     boolean on = n.equals(name);
                     if ((pass == 0) != on) continue; /* enable the new icon first, then disable the others */
-                    ComponentName cn = new ComponentName(pkg, pkg + ".Icon" + Character.toUpperCase(n.charAt(0)) + n.substring(1));
+                    ComponentName cn = new ComponentName(pkg, SideBubblePlugin.class.getPackage().getName() + ".Icon" + Character.toUpperCase(n.charAt(0)) + n.substring(1));
                     int want = on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
                     if (pm.getComponentEnabledSetting(cn) != want) pm.setComponentEnabledSetting(cn, want, PackageManager.DONT_KILL_APP);
                 }
