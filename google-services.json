@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "522505782449",
+    "project_id": "muddakir-d352f",
+    "storage_bucket": "muddakir-d352f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522505782449:android:89a424e654ab435923ce90",
+        "android_client_info": {
+          "package_name": "com.muddakir.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "522505782449-1l9djf8ggcf8oqinkbab717k3maf6b84.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.muddakir.app",
+            "certificate_hash": "4a6fc37704af81f7aa481fbe3fb4bb3e6df1b9b1"
+          }
+        },
+        {
+          "client_id": "522505782449-392vqkdvnu3g4j4m35o2u59pqk0jll2m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSbXmYws8PUZa-6Rod-hxvUX0xJWTDtvI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "522505782449-392vqkdvnu3g4j4m35o2u59pqk0jll2m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
