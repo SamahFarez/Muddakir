@@ -79,6 +79,16 @@ jobs:
               }
           }
           EOF
+      - name: Install name com.muddakir.app (the code keeps its com.hifzjourney.app namespace)
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              defaultConfig {
+                  applicationId "com.muddakir.app"
+              }
+          }
+          EOF
       - run: chmod +x android/gradlew
       - name: Build the APK (tries again if a download server is busy)
         run: |
