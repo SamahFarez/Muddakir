@@ -1506,6 +1506,35 @@ html.qps .qpage .qtr,html.qps .qtrpage .qtr{opacity:.8}
 @media (min-width:960px){.app{max-width:820px}body{font-size:16px}}
 @media (min-width:1280px){.app{max-width:900px}}
 #onb,#onb *{scrollbar-width:none}#onb::-webkit-scrollbar,#onb *::-webkit-scrollbar{display:none}
+.qflipbox{position:fixed;z-index:40;pointer-events:none;perspective:2200px}
+.qbk,.qleaf{position:absolute;top:0;bottom:0;width:50%;z-index:4;pointer-events:none}
+.qbk img,.qlf img{width:100%;height:100%;object-fit:fill;display:block;background:var(--qfbg)}
+.qbk{background:var(--qfbg)}.qbkR{right:0}.qbkL{left:0}
+.qleaf{transform-style:preserve-3d;z-index:5}
+.qleafL{left:0;transform-origin:right center;animation:qflipL .66s cubic-bezier(.45,.05,.35,1) forwards}
+.qleafR{right:0;transform-origin:left center;animation:qflipR .66s cubic-bezier(.45,.05,.35,1) forwards}
+.qlf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--qfbg);overflow:hidden}
+.qlback{transform:rotateY(180deg)}
+.qsh{position:absolute;inset:0;pointer-events:none;opacity:0}
+.qleafL .qlfront .qsh{background:linear-gradient(to left,rgba(0,0,0,.35),transparent 45%);animation:qshade .66s ease forwards}
+.qleafL .qlback .qsh{background:linear-gradient(to right,rgba(0,0,0,.35),transparent 45%);animation:qshade2 .66s ease forwards}
+.qleafR .qlfront .qsh{background:linear-gradient(to right,rgba(0,0,0,.35),transparent 45%);animation:qshade .66s ease forwards}
+.qleafR .qlback .qsh{background:linear-gradient(to left,rgba(0,0,0,.35),transparent 45%);animation:qshade2 .66s ease forwards}
+@keyframes qflipL{0%{transform:rotateY(0)}100%{transform:rotateY(180deg)}}
+@keyframes qflipR{0%{transform:rotateY(0)}100%{transform:rotateY(-180deg)}}
+@keyframes qshade{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes qshade2{0%{opacity:1}50%{opacity:1}100%{opacity:0}}
+.qspread.flipping{box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.qleaf{animation:none!important;transform:none!important}
+.qstrip{position:absolute;top:0;bottom:0;transform-style:preserve-3d}
+.qstrip .qlf{background-color:var(--qfbg);background-repeat:no-repeat}
+.qstrip .qsh{animation-duration:.78s!important}
+.qleaf2{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;z-index:5}.qlfL{left:0}.qlfR{right:0}
+.qst{position:absolute;top:0;height:100%;transform-style:preserve-3d;will-change:transform}
+.qfa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:var(--qfbg);background-repeat:no-repeat}
+.qbk2{transform:rotateY(180deg)}.qfa::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sd,0);pointer-events:none}
+.qbk{background-size:100% 100%;background-repeat:no-repeat}
+.qspread>img{height:auto!important;max-height:none!important;object-fit:contain;align-self:flex-start}
 </style>
 </head>
 <body>
@@ -4800,7 +4829,12 @@ async function pageOf_old(s,a){const m=qMus();
   return SURAH_PAGE[s];}
 const QPC={};function qLoadCached(n){const k=qMus()+"|"+n+"|"+qPSK();if(!QPC[k]) QPC[k]=qLoadData(n).catch(e=>{delete QPC[k];throw e;});return QPC[k];}
 async function qrLoadPage(n,flash,dir){n=Math.max(1,Math.min(qMax(),n|0));const q=QR(),m=qMus(),key=m+"|"+n,prev=QPG.n;QPG.n=n;QPG.key=key;QPG.err=false;QPG.inDir=dir||0;if(!QPG.d2||QPG.d2.n!==(n%2?n+1:n-1)) QPG.d2=null;
-  if(qSpread()&&QR().face!=="tr"){const pn=n%2?n+1:n-1;if(pn>=1&&pn<=qMax()) qLoadCached(pn).then(d2=>{if(QPG.key===key){QPG.d2={n:pn,d:d2};renderQuran();}}).catch(()=>{});}
+  if(qSpread()&&QR().face!=="tr"){/* book view: load both pages first, keep the old spread until the new one is ready, so no half-empty spread */
+    const pn=n%2?n+1:n-1;let d,d2=null;try{[d,d2]=await Promise.all([qLoadCached(n),pn>=1&&pn<=qMax()?qLoadCached(pn).catch(()=>null):Promise.resolve(null)]);}catch(e){if(QPG.key===key){QPG.err=true;renderQuran();}return;}
+    if(QPG.key!==key) return;QPG.d=d;QPG.d2=d2?{n:pn,d:d2}:null;
+    try{await Promise.all([d&&d.img,d2&&d2.img].filter(Boolean).map(u=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=u;if(im.decode) im.decode().then(r,r);})));}catch(e){}
+    if(QPG.key!==key) return;q.page=n;q.s=d.first[0];q.last={s:d.first[0],a:d.first[1]};persist();renderQuran();if(flash) setTimeout(()=>qrFlash(flash[0],flash[1]),80);if(dir) qRubBubble(d);
+    const b0=n%2?n:n-1;[b0+2,b0+3,b0-2,b0-1].forEach(x=>{if(x>=1&&x<=qMax()) qLoadCached(x).catch(()=>{});});return;}
   const ck=m+"|"+n+"|"+qPSK();if(!QPC[ck]){QPG.d=null;renderQuran();}
   let d=null;try{d=await qLoadCached(n);}catch(e){if(QPG.key===key){QPG.err=true;renderQuran();}return;}if(QPG.key!==key) return;QPG.d=d;
   q.page=n;q.s=d.first[0];q.last={s:d.first[0],a:d.first[1]};persist();renderQuran();if(flash) setTimeout(()=>qrFlash(flash[0],flash[1]),80);if(dir) qRubBubble(d);
@@ -4898,7 +4932,9 @@ function inkFollow(tr,tf){document.querySelectorAll("#qpage .qink").forEach(v=>{
   document.addEventListener("pointerup",end,{passive:true});document.addEventListener("pointercancel",end,{passive:true});
   document.addEventListener("keydown",e=>{if(view!=="quran"||!qPageMode()||sheetFn) return;const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT")) return;
     if(e.key==="ArrowLeft"){e.preventDefault();qrTurn(1);}else if(e.key==="ArrowRight"){e.preventDefault();qrTurn(-1);}});})();
-function qrTurn(d){if(qPageMode()&&qSpread()){const n0=QPG.n||QR().page||1,b0=n0%2?n0:n0-1,n=b0+2*d;if(n<1||n>qMax()) return;qrLoadPage(n,null,d);return;}if(!qPageMode()){const s=QR().s+d;if(s>=1&&s<=114) qrOpen(s,1);return;}const n=(QPG.n||QR().page||1)+d;if(n<1||n>qMax()) return;qrLoadPage(n,null,d);}
+function qrTurn(d){if(qPageMode()&&qSpread()){const n0=QPG.n||QR().page||1,b0=n0%2?n0:n0-1,n=b0+2*d;if(n<1||n>qMax()) return;if(QPG.flipping) return;
+    const sp=document.querySelector(".qspread"),old=sp?[...sp.children].map(x=>x.tagName==="IMG"?x.src:""):[];QPG.noSlide=true;
+    Promise.resolve(qrLoadPage(n,null,d)).then(()=>{QPG.noSlide=false;try{qBookFlip(d,old);}catch(e){}});return;}if(!qPageMode()){const s=QR().s+d;if(s>=1&&s<=114) qrOpen(s,1);return;}const n=(QPG.n||QR().page||1)+d;if(n<1||n>qMax()) return;qrLoadPage(n,null,d);}
 /* full screen: hide the phone's status bar (time, battery) and navigation bar; swipe from the edge shows them for a moment */
 function sysImm(on){const sb=SB();if(sb&&sb.immersive){let col="";try{const c=document.createElement("canvas").getContext("2d");const pgEl=document.querySelector("#qpage.img")||document.querySelector(".qpage.img");const pb=pgEl?getComputedStyle(pgEl).backgroundColor:"";c.fillStyle="#000";c.fillStyle=(pb&&!/rgba\(0, 0, 0, 0\)|transparent/.test(pb))?pb:(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#000");col=c.fillStyle;if(!/^#/.test(col)) col="";}catch(e){}sb.immersive({on:!!on,color:col}).catch(()=>{});return;}
   try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement) document.exitFullscreen().catch(()=>{});}catch(e){}}
@@ -5063,10 +5099,38 @@ function qTrPage(d){if(d&&(!d.ays||!d.ays.length)&&d.first&&!d._ayl){d._ayl=1;co
   if(miss) return `<div class="muted" style="padding:30px;text-align:center">${LANG==="ar"?"تحميل الترجمة…":LANG==="fr"?"Chargement de la traduction…":"Loading the translation…"}</div>`;
   const tl=LANG==="fr"?"fr":"en",q=QR();
   return d.ays.map(([s,a])=>{const H=QTRC[s]||{},ph=(H.ph||[])[a-1]||"",tr=(H[tl]||[])[a-1]||"";return `<div class="qtrrow" dir="ltr"><b class="qnrn num">${a}</b><div style="flex:1;min-width:0">${q.ph!==false&&ph?`<div class="qph notr">${esc(ph)}</div>`:""}${q.tr!==false&&tr?`<div class="qtr notr">${esc(tr)}</div>`:""}</div></div>`;}).join("");}
+
+/* turning a leaf like a real mushaf: the left page lifts over the spine to the right (next), or the right page to the left (back) */
+function qBookFlip(d,old){const sp=document.querySelector(".qspread");if(!sp||old.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const now=[...sp.children].map(x=>x.tagName==="IMG"?x.src:"");/* DOM order: [right page, left page] */
+  const front=d>0?old[1]:old[0],under=d>0?old[0]:old[1],back=d>0?now[0]:now[1];
+  const L=d>0,qp=document.getElementById("qpage")||sp,R0=sp.getBoundingClientRect(),R1=R0.width>50&&R0.height>50?R0:qp.getBoundingClientRect(),im0=sp.querySelector("img"),ih=im0&&im0.getBoundingClientRect().height>50?im0.getBoundingClientRect().height:R1.height,R={left:R1.left,top:R1.top,width:R1.width,height:ih};
+  QPG.flipping=true;sp.classList.add("flipping");
+  const box=document.createElement("div");box.className="qflipbox";box.style.cssText=`left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px`;
+  {const bg=document.documentElement.classList.contains("qps")?getComputedStyle(document.documentElement).getPropertyValue("--qpaper"):getComputedStyle(document.body).backgroundColor;box.style.setProperty("--qfbg",bg);}
+  const W=R.width/2,H=R.height,N=16,w=W/N;
+  const keep=document.createElement("div");keep.className="qbk "+(L?"qbkR":"qbkL");if(under) keep.style.backgroundImage=`url("${under}")`;box.appendChild(keep);
+  /* the leaf: N thin strips, each hinged on the previous one, so the page can bend softly */
+  const leaf=document.createElement("div");leaf.className="qleaf2 "+(L?"qlfL":"qlfR");box.appendChild(leaf);
+  let parent=leaf;const strips=[];
+  for(let k=0;k<N;k++){const st=document.createElement("div");st.className="qst";st.style.width=w+0.6+"px";
+    if(k===0) st.style[L?"right":"left"]="0";else st.style[L?"right":"left"]=(w)+"px";
+    st.style.transformOrigin=L?"right center":"left center";
+    const fx=L?-(W-(k+1)*w):-(k*w),bx=L?-(k*w):-(W-(k+1)*w);
+    st.innerHTML=`<div class="qfa qfr" style="${front?`background-image:url('${front}');`:""}background-size:${W}px ${H}px;background-position:${fx}px 0"></div><div class="qfa qbk2" style="${back?`background-image:url('${back}');`:""}background-size:${W}px ${H}px;background-position:${bx}px 0"></div>`;
+    parent.appendChild(st);strips.push(st);parent=st;}
+  const T=820,tn=()=>window.__qfT!=null?window.__qfT:performance.now(),t0=tn(),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,CURL=70;
+  function frame(){const p=Math.min(1,(tn()-t0)/T),e=ease(p),bend=Math.sin(Math.PI*p);
+    const base=180*e-CURL*bend*.45;let prev=0;
+    for(let k=0;k<N;k++){let phi=base+CURL*bend*(k/(N-1));phi=Math.max(0,Math.min(180,phi));const th=phi-prev;prev=phi;
+      strips[k].style.transform=`rotateY(${(L?1:-1)*th}deg)`;strips[k].style.setProperty('--sd',((1-Math.abs(Math.cos(phi*Math.PI/180)))*.45).toFixed(3));}
+    if(p>=.5) keep.style.display="none";
+    if(p<1) requestAnimationFrame(frame);else{box.remove();const s2=document.querySelector(".qspread");if(s2) s2.classList.remove("flipping");QPG.flipping=false;}}
+  document.body.appendChild(box);requestAnimationFrame(frame);}
 function qPageHTML(){const q=QR(),d=QPG.d,n=QPG.n||q.page||1,m=qMus();const s=d?d.first[0]:q.s,juz=d?d.juz:juzOf(OFF[s]);
   let body;if(QPG.err) body=`<div class="muted" style="text-align:center;padding:40px 10px">Couldn't load this page. Check your internet connection.</div><button class="btn sm" data-act="qretry" style="display:block;margin:0 auto">Try again</button>`;
   else if(!d) body=`<div class="muted" style="text-align:center;padding:40px">Loading…</div>`;
-  else if(d.img){const im1=`<img class="qimg clear${QPG.inDir?(QPG.inDir>0?" inR":" inL"):""}" src="${d.img}" alt="${esc(sName(s))} · ${n}" draggable="false">`;
+  else if(d.img){const im1=`<img class="qimg clear${QPG.inDir&&!qSpread()?(QPG.inDir>0?" inR":" inL"):""}" src="${d.img}" alt="${esc(sName(s))} · ${n}" draggable="false">`;
     if(qSpread()){const tr=q.face==="tr";let other;if(tr) other=`<div class="qtrpage">${qTrPage(d)}</div>`;else{const D2=QPG.d2&&QPG.d2.d;other=D2&&D2.img?`<img class="qimg clear" src="${D2.img}" alt="${QPG.d2.n}" draggable="false">`:`<div class="qimg qph0"></div>`;}
       const odd=n%2===1;body=`<div class="qspread">${tr||odd?im1+other:other+im1}</div>`;}
     else if(q.face==="tr"&&QPG.flip) body=`<div class="qtrpage solo">${qTrPage(d)}</div>`;
